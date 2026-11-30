@@ -9,8 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="LD Upload"/>
-<link rel="apple-touch-icon" href="images/upload-icon.png"/>
-<link rel="icon" type="image/png" href="images/upload-icon.png"/>
+<link rel="apple-touch-icon" href="images/logo1.jpg"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -930,9 +929,11 @@ async function doUpload(){
     renderThumbs();
     renderNames();
     updateState();
+    // Say WHY it failed (Cloudinary's reason, or a lost connection) instead of guessing
+    const why = String((err && err.message) || '').slice(0, 70);
     showStatus('err', doneCount > 0
-      ? `${doneCount} UPLOADED, ${left} FAILED \u2014 tap to retry the rest`
-      : 'UPLOAD FAILED \u2014 check connection and retry');
+      ? `${doneCount} UPLOADED, ${left} FAILED \u2014 ${why || 'tap to retry the rest'}`
+      : 'UPLOAD FAILED \u2014 ' + (why || 'check connection and retry'));
   }
 }
 
