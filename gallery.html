@@ -1,4 +1,4 @@
-<!-- site build: v6 dark & bright (Nov 2026) — one page for every gallery: gallery.html?c=portraits -->
+<!-- site build: v7 swipe rows (Dec 2026) — one page for every gallery: gallery.html?c=portraits -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -170,6 +170,47 @@ footer.foot .wrap{display:flex;justify-content:space-between;align-items:center;
 footer.foot b{font-family:var(--serif);font-weight:400;font-size:20px;color:var(--paper)}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* ===== v7: swipe rows (homepage) — every photo, same height, never cropped ===== */
+:root{--rowh:460px;--jh:330px}
+@media(max-width:900px){:root{--rowh:300px;--jh:150px}}
+@media(max-height:500px) and (orientation:landscape){:root{--rowh:230px;--jh:170px}}
+.rowwrap{position:relative}
+.row{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.row::-webkit-scrollbar{display:none}
+.row figure{flex:none;height:var(--rowh);margin:0;scroll-snap-align:start;cursor:pointer;position:relative;overflow:hidden;background:#18181B}
+.row img{height:100%;width:auto;display:block;transition:opacity .6s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.row img.loading{opacity:0}
+@media(hover:hover){.row figure:hover img{transform:scale(1.04)}}
+.rowbtn{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:999px;border:1px solid var(--line-2);background:rgba(11,11,12,.75);color:var(--paper);font-size:20px;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;transition:opacity .3s}
+.rowbtn.prev{left:8px}.rowbtn.next{right:8px}
+.rowbtn:hover{border-color:var(--gold);color:var(--gold)}
+.rowbtn.off{opacity:0;pointer-events:none}
+@media(hover:none){.rowbtn{display:none}}
+.swipehint{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+
+/* ===== v7: justified gallery — rows line up edge to edge, photos never cropped ===== */
+.just{display:flex;flex-wrap:wrap;gap:12px}
+.just::after{content:'';flex-grow:999999}
+.jt{margin:0;display:flex;flex-direction:column;gap:8px;cursor:pointer;min-width:0}
+.jt .ph{flex:none;width:100%}
+.jt .ph img{width:100%;height:auto;object-fit:cover}
+.jt.t-txt{flex:1 1 100%;cursor:default}
+.jt.t-txt .txtile{padding:18px 2px 6px}
+@media(max-width:900px){.just{gap:8px}}
+
+/* ===== v7: full-screen viewer, portrait and landscape ===== */
+.lightbox img{max-width:100vw;max-height:88vh;max-height:88dvh}
+.lightbox.bare .nav-arrow,.lightbox.bare .lb-cap,.lightbox.bare .lb-order,.lightbox.bare .lightbox-watermark{opacity:0;pointer-events:none}
+.nav-arrow,.lb-cap,.lb-order,.lightbox-watermark{transition:opacity .25s}
+@media(orientation:landscape) and (max-height:500px){
+  .lightbox img{max-width:100vw;max-height:100vh;max-height:100dvh}
+  .lb-cap,.lightbox-watermark{display:none}
+  .lb-close{top:6px;right:max(10px,env(safe-area-inset-right,0px));background:rgba(0,0,0,.45);border-radius:999px}
+  .nav-arrow{padding:10px;font-size:26px}
+  .lb-prev{left:max(4px,env(safe-area-inset-left,0px))}.lb-next{right:max(4px,env(safe-area-inset-right,0px))}
+  .lb-order{bottom:10px;left:max(12px,env(safe-area-inset-left,0px))}
+}
+
 
 
 /* ===== gallery page ===== */
@@ -476,6 +517,108 @@ function renderChips(box, folders, current){
   b.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
 })();
 
+
+// ===== v7: swipe row — the whole category at one height, nothing cropped =====
+function rowUrl(p, h){
+  return `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/f_auto,q_auto,c_limit,h_${h}/v${p.version}/${p.public_id}.${p.format}`;
+}
+function renderRow(wrapEl, photos, opts){
+  opts = opts || {};
+  wrapEl.innerHTML = '';
+  wrapEl.classList.add('rowwrap');
+  const row = el('div', 'row');
+  row.tabIndex = 0;
+  row.setAttribute('aria-label', (opts.label || 'Photos') + ', scroll sideways');
+  photos.forEach((p, i) => {
+    const fig = el('figure');
+    fig.tabIndex = 0;
+    fig.setAttribute('role', 'button');
+    fig.setAttribute('aria-label', 'Open ' + (p.title || humanName(p.name)));
+    const img = el('img', 'loading');
+    img.alt = p.alt; img.decoding = 'async';
+    img.loading = i < 3 ? 'eager' : 'lazy';
+    if(p.w && p.h) img.style.aspectRatio = p.w + ' / ' + p.h;
+    img.onload = img.onerror = () => img.classList.remove('loading');
+    img.src = rowUrl(p, 900);
+    fig.appendChild(img);
+    const open = () => opts.onOpen && opts.onOpen(photos, i);
+    fig.addEventListener('click', open);
+    fig.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
+    row.appendChild(fig);
+  });
+  wrapEl.appendChild(row);
+  // arrows for mouse users (hidden on touch screens)
+  const prev = el('button', 'rowbtn prev', '←'), next = el('button', 'rowbtn next', '→');
+  prev.type = next.type = 'button';
+  prev.setAttribute('aria-label', 'Scroll left'); next.setAttribute('aria-label', 'Scroll right');
+  const step = d => row.scrollBy({left: d * row.clientWidth * 0.8, behavior: 'smooth'});
+  prev.onclick = () => step(-1); next.onclick = () => step(1);
+  const upd = () => {
+    prev.classList.toggle('off', row.scrollLeft < 8);
+    next.classList.toggle('off', row.scrollLeft + row.clientWidth >= row.scrollWidth - 8);
+  };
+  row.addEventListener('scroll', upd, {passive:true});
+  window.addEventListener('resize', upd);
+  setTimeout(upd, 400);
+  wrapEl.appendChild(prev); wrapEl.appendChild(next);
+}
+
+// ===== v7: justified gallery — equal-height rows, true shapes, no gaps =====
+// Each photo grows in proportion to its width/height, so every row comes out
+// the same height and fills the line.
+function renderJustified(box, photos, texts, opts){
+  opts = opts || {};
+  box.innerHTML = '';
+  const tx = (texts || []).filter(t => t && t.on !== false && (t.title || t.blurb));
+  const textsAt = n => tx.filter(t => Math.max(0, Math.min(photos.length, parseInt(t.after, 10) || 0)) === n);
+  const addTexts = n => textsAt(n).forEach(t => {
+    const d = el('div', 'jt t-txt rv');
+    const inner = el('div', 'txtile');
+    if(t.title) inner.appendChild(el('span', 'tt', t.title));
+    if(t.blurb) inner.appendChild(el('span', 'tb', t.blurb));
+    d.appendChild(inner);
+    box.appendChild(d);
+  });
+  photos.forEach((p, i) => {
+    addTexts(i);
+    const r = (p.w && p.h) ? p.w / p.h : 1.5;
+    const boost = 1;   // equal-height rows need width in proportion to shape
+    const fig = el('figure', 'jt rv');
+    fig.style.flexGrow = (r * 100).toFixed(2);
+    fig.style.flexBasis = `calc(var(--jh) * ${(r * boost).toFixed(3)})`;
+    fig.tabIndex = 0;
+    fig.setAttribute('role', 'button');
+    fig.setAttribute('aria-label', 'Open ' + (p.title || humanName(p.name)));
+    if(p.showTitle) fig.appendChild(el('div', 'above', p.title));
+    const ph = el('div', 'ph');
+    const img = el('img', 'loading');
+    img.alt = p.alt; img.decoding = 'async';
+    img.loading = i < 4 ? 'eager' : 'lazy';
+    img.style.aspectRatio = (p.w && p.h) ? (p.w + ' / ' + p.h) : '3 / 2';
+    img.onload = img.onerror = () => img.classList.remove('loading');
+    img.src = imgUrl(p, boost > 1 ? 1800 : 1200);
+    ph.appendChild(img);
+    if(p.showBlurb){
+      const h = el('div', 'hov');
+      if(p.title) h.appendChild(el('div', 'ht', p.title));
+      if(p.blurb) h.appendChild(el('div', 'hb', p.blurb));
+      ph.appendChild(h);
+    }
+    fig.appendChild(ph);
+    if(p.showCaption){
+      const cap = el('figcaption', 'below');
+      cap.appendChild(el('span', '', p.caption || p.title));
+      fig.appendChild(cap);
+    }
+    const open = () => opts.onOpen && opts.onOpen(photos, i);
+    fig.addEventListener('click', open);
+    fig.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
+    box.appendChild(fig);
+  });
+  addTexts(photos.length);
+  watchReveals(box);
+}
+
 // ===== LIGHTBOX =====
 // Same gestures as before: pinch to zoom, pan when zoomed, swipe left/right,
 // swipe down or tap to close, double-tap to zoom. The page stays put underneath.
@@ -510,6 +653,7 @@ function openLightbox(list, index, onOrder){
   document.body.style.top = -LB.savedY + 'px';
   document.body.style.width = '100%';
   lb.style.display = 'flex';
+  lb.classList.remove('bare');
   lbShow();
   history.pushState({ldLightbox:true}, '');
 }
@@ -544,7 +688,7 @@ document.addEventListener('keydown', e => {
 });
 
 const ZOOM_MAX = 4;
-let zScale = 1, zX = 0, zY = 0, gesture = null, lastTapT = 0, lastTouchT = 0, tapTimer = null;
+let zScale = 1, zX = 0, zY = 0, gesture = null, lastTapT = 0, lastTouchT = 0, tapTimer = null, lastMultiT = 0;
 const isZoomed = () => zScale > 1.01;
 const tDist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 const tMid = (a, b) => ({x:(a.clientX + b.clientX) / 2, y:(a.clientY + b.clientY) / 2});
@@ -570,8 +714,10 @@ const isControl = t => t.closest && t.closest('.nav-arrow, .lb-close, .lb-order'
 lb.addEventListener('touchstart', e => {
   lastTouchT = Date.now();
   if(isControl(e.target)) return;
+  if(e.touches.length >= 2) lastMultiT = Date.now();
   if(e.touches.length === 2){
     clearTimeout(tapTimer); lbImg.style.opacity = ''; lb.style.background = '';
+    lbImg.style.transform = '';
     gesture = {type:'pinch', d0:tDist(e.touches[0], e.touches[1]), m0:tMid(e.touches[0], e.touches[1]), s0:zScale, x0:zX, y0:zY};
     lbImg.style.transition = 'none'; e.preventDefault();
   } else if(e.touches.length === 1){
@@ -616,6 +762,7 @@ lb.addEventListener('touchend', e => {
   if(!gesture) return;
   const g = gesture;
   if(g.type === 'pinch'){
+    lastMultiT = Date.now();
     if(e.touches.length >= 2) return;
     if(e.touches.length === 1){
       if(zScale <= 1.02){ resetZoomAnimated(); gesture = null; return; }
@@ -646,23 +793,34 @@ lb.addEventListener('touchend', e => {
     } else { lbImg.style.transform = ''; lbImg.style.opacity = ''; lb.style.background = ''; }
     return;
   }
-  if(Math.abs(dX) < 10 && Math.abs(dY) < 10 && dur < 250 && e.target === lbImg){
+  if(Math.abs(dX) < 12 && Math.abs(dY) < 12 && dur < 300){
     e.preventDefault();
+    if(Date.now() - lastMultiT < 450) return;   // the end of a pinch is not a tap
     const now = Date.now();
-    if(now - lastTapT < 320){
+    if(now - lastTapT < 350){
       lastTapT = 0; clearTimeout(tapTimer);
-      zScale = 2.5;
-      zX = -(t.clientX - window.innerWidth / 2) * (zScale - 1);
-      zY = -(t.clientY - window.innerHeight / 2) * (zScale - 1);
-      clampPan(); applyZoom(true);
-    } else { lastTapT = now; clearTimeout(tapTimer); tapTimer = setTimeout(tapClose, 300); }
+      zoomAt(t.clientX, t.clientY);
+    } else {
+      lastTapT = now; clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => lb.classList.toggle('bare'), 360);
+    }
     return;
   }
   if(dX < -50) nextImage();
   if(dX > 50) prevImage();
 }, {passive:false});
 lb.addEventListener('click', e => { if(e.target === lb) closeLightbox(); });
-lbImg.addEventListener('click', () => { if(Date.now() - lastTouchT < 600) return; tapClose(); });
+// mouse: double-click zooms in and out; a single click does nothing
+lbImg.addEventListener('dblclick', e => { if(Date.now() - lastTouchT < 600) return; if(isZoomed()) resetZoomAnimated(); else zoomAt(e.clientX, e.clientY); });
+function zoomAt(cx, cy){
+  zScale = 2.5;
+  zX = -(cx - window.innerWidth / 2) * (zScale - 1);
+  zY = -(cy - window.innerHeight / 2) * (zScale - 1);
+  clampPan(); applyZoom(true);
+}
+// turning the phone: start the photo fresh at the new size
+window.addEventListener('orientationchange', () => { if(lb.style.display === 'flex'){ resetZoom(); } });
+window.addEventListener('resize', () => { if(lb.style.display === 'flex' && !gesture){ resetZoom(); } });
 // iOS: don't spend the first tap on a hover state
 document.addEventListener('touchstart', function(){}, true);
 
@@ -736,9 +894,9 @@ function printLink(p){ return './?print=' + encodeURIComponent(p ? (p.title || h
     ctas.appendChild(o); ctas.appendChild(q);
     grid.parentNode.appendChild(ctas);
   } else {
-    grid.className = 'mosaic';
+    grid.className = 'just';
     const texts = Array.isArray(site.texts[folder]) ? site.texts[folder] : [];
-    renderMosaic(grid, photos, texts, {onOpen: (list, k) => openLightbox(list, k), eager: true});
+    renderJustified(grid, photos, texts, {onOpen: (list, k) => openLightbox(list, k)});
   }
 })();
 </script>
