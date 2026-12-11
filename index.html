@@ -335,16 +335,6 @@ footer.foot b{font-family:var(--serif);font-weight:400;font-size:20px;color:var(
 .price.hot .tag,.price.hot .from,.price.hot .what,.price:hover .tag,.price:hover .from,.price:hover .what{color:#5E584F}
 .price:hover{color:var(--ink)}
 .fine{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px;color:var(--muted);font-size:14px}
-/* print prices */
-.pp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px;margin-top:40px}
-.pp h3{margin:0 0 4px;font-family:var(--serif);font-weight:400;font-size:30px}
-.pp .sub{margin:0 0 14px;font-size:14px;color:#4A4946}
-.pp ul{list-style:none;margin:0;padding:0}
-.pp li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #B9B9B6;font-size:16px}
-.pp li b{font-family:var(--serif);font-weight:400;font-size:20px;white-space:nowrap}
-.wallband .fine{color:#4A4946}
-.pp-block{margin-top:64px;padding-top:44px;border-top:1px solid #B9B9B6;text-align:left}
-.pp-title{margin:0 0 10px;font-family:var(--serif);font-weight:400;font-size:clamp(30px,4vw,42px)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px;align-items:center}
 .about-ph{height:560px}
 .contact-lines{display:flex;flex-direction:column;gap:6px;font-size:18px;margin-top:8px}
@@ -392,14 +382,13 @@ form textarea{min-height:180px;resize:vertical}
 
 @media(max-width:900px){
   .price-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .pp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .two{grid-template-columns:1fr;gap:32px}
   .about-ph{height:440px}
   .band{padding-block:72px}
   .pv{padding-block:64px 8px}
   .pv.wallband{margin-top:64px;padding-block:64px}
 }
-@media(max-width:520px){.price-grid{grid-template-columns:1fr}.pp-grid{grid-template-columns:1fr}.price{padding:22px 20px}.price .amt{font-size:42px}}
+@media(max-width:520px){.price-grid{grid-template-columns:1fr}.price{padding:22px 20px}.price .amt{font-size:42px}}
 </style>
 </head>
 <body>
@@ -456,6 +445,7 @@ form textarea{min-height:180px;resize:vertical}
 </div>
 </section>
 
+<<<<<<< HEAD
 <template id="printPricesTpl">
 <div class="pp-block">
 <h3 class="pp-title">Print prices</h3>
@@ -491,6 +481,8 @@ form textarea{min-height:180px;resize:vertical}
 </div>
 </template>
 
+=======
+>>>>>>> a5f86fe0319ea59a3160b7cfb59b010e7aaa53d6
 <section class="band" id="about">
 <div class="wrap two">
 <figure class="ph about-ph rv" style="margin:0"><img src="images/site/liamdevine.jpg" alt="Liam Devine, photographer, by the water" loading="lazy" style="width:100%;height:100%;object-fit:cover"></figure>
@@ -1211,8 +1203,6 @@ function sectionFor(folder, photos){
     const q = el('a', '', 'Ask a question'); q.href = '#contact'; q.onclick = () => prefillContact('Fine Art Question', '');
     ctas.appendChild(o); ctas.appendChild(q);
     wrap.appendChild(ctas);
-    const tpl = document.getElementById('printPricesTpl');
-    if(tpl) wrap.appendChild(tpl.content.cloneNode(true));
   } else if(folder === 'showcase'){
       const box = el('div');
     wrap.appendChild(box);
