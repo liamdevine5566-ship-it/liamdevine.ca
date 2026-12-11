@@ -238,6 +238,23 @@ footer.foot b{font-family:var(--serif);font-weight:400;font-size:20px;color:var(
 .next .arr{color:var(--gold);display:inline-block;transition:transform .4s}
 .next:hover .arr{transform:translateX(10px)}
 .next.small .big{font-size:clamp(30px,4vw,44px)}
+/* print prices dropdown (fine art) */
+.pp-drop{border-top:1px solid #B9B9B6;border-bottom:1px solid #B9B9B6;margin:0 0 72px}
+.pp-drop summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;padding:14px 0;font-size:13px;letter-spacing:.22em;text-transform:uppercase;font-weight:500;color:var(--wall-ink)}
+.pp-drop summary::-webkit-details-marker{display:none}
+.pp-drop .pp-chev{font-family:var(--serif);font-size:30px;line-height:1;letter-spacing:0;transition:transform .3s}
+.pp-drop[open] .pp-chev{transform:rotate(45deg)}
+.pp-body{padding:4px 0 36px}
+.pp-intro{margin:0 0 8px;max-width:560px;color:#4A4946}
+.pp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px;margin-top:28px}
+.pp h3{margin:0 0 4px;font-family:var(--serif);font-weight:400;font-size:28px}
+.pp .sub{margin:0 0 14px;font-size:14px;color:#4A4946}
+.pp ul{list-style:none;margin:0;padding:0}
+.pp li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #B9B9B6;font-size:16px}
+.pp li b{font-family:var(--serif);font-weight:400;font-size:20px;white-space:nowrap}
+.pp-drop .fine{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:28px;font-size:13px;color:#4A4946}
+@media(max-width:900px){.pp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pp-grid{grid-template-columns:1fr;gap:32px}}
 </style>
 <script>
 // GoatCounter: count each gallery as its own page (/gallery/portraits …)
@@ -278,6 +295,47 @@ window.goatcounter = {path: function(p){ var c = new URLSearchParams(location.se
 <a class="next small" id="bookLink" href="./#contact"><span class="eyebrow" style="color:var(--muted)">Like what you see?</span><span class="big"><span id="bookText">Book a session</span> <span class="arr" aria-hidden="true">→</span></span></a>
 </div>
 </section>
+
+<template id="printPricesTpl">
+<details class="pp-drop">
+<summary><span>Pricing for prints</span><span class="pp-chev" aria-hidden="true">+</span></summary>
+<div class="pp-body">
+<p class="pp-intro">Signed archival pigment prints, made to order. Prices are per print, in Canadian dollars. Some images suit some sizes better than others, so ask and I’ll tell you honestly.</p>
+<div class="pp-grid">
+<div class="pp"><h3>Fine art paper</h3><p class="sub">Cotton rag paper, unframed</p><ul>
+<li><span>8 × 10 in</span><b>$95</b></li>
+<li><span>11 × 14 in</span><b>$150</b></li>
+<li><span>12 × 18 in</span><b>$225</b></li>
+<li><span>16 × 20 in</span><b>$375</b></li>
+<li><span>16 × 24 in</span><b>$395</b></li>
+<li><span>20 × 30 in</span><b>$575</b></li>
+<li><span>24 × 36 in</span><b>$850</b></li>
+<li><span>30 × 40 in</span><b>$1,150</b></li>
+<li><span>36 × 54 in</span><b>$1,650</b></li>
+</ul></div>
+<div class="pp"><h3>Canvas</h3><p class="sub">Gallery wrap, ready to hang</p><ul>
+<li><span>16 × 24 in</span><b>$495</b></li>
+<li><span>20 × 30 in</span><b>$695</b></li>
+<li><span>24 × 36 in</span><b>$950</b></li>
+<li><span>30 × 40 in</span><b>$1,300</b></li>
+<li><span>36 × 54 in</span><b>$1,900</b></li>
+<li><span>45 × 45 in</span><b>$2,250</b></li>
+<li><span>60 × 60 in</span><b>$2,950</b></li>
+</ul></div>
+<div class="pp"><h3>Acrylic &amp; statement pieces</h3><p class="sub">Large format, made to order</p><ul>
+<li><span>Acrylic, 45 × 45 in</span><b>$2,400</b></li>
+<li><span>Fog Tree, canvas 60 × 72 in</span><b>$3,950</b></li>
+<li><span>Other sizes and finishes</span><b>Ask</b></li>
+</ul></div>
+</div>
+<div class="fine">
+<span>Plus applicable taxes and shipping.</span>
+<span>Framing quoted on request.</span>
+<span>Shipped across Canada.</span>
+</div>
+</div>
+</details>
+</template>
 
 <footer class="foot">
 <div class="wrap">
@@ -893,6 +951,8 @@ function printLink(p){ return './?print=' + encodeURIComponent(p ? (p.title || h
     const q = el('a', 'btn ghost', 'Ask a question'); q.href = './?book=' + encodeURIComponent('Fine Art question') + '#contact';
     ctas.appendChild(o); ctas.appendChild(q);
     grid.parentNode.appendChild(ctas);
+    const tpl = document.getElementById('printPricesTpl');
+    if(tpl){ ctas.style.paddingBottom = '48px'; grid.parentNode.appendChild(tpl.content.cloneNode(true)); }
   } else {
     grid.className = 'just';
     const texts = Array.isArray(site.texts[folder]) ? site.texts[folder] : [];
