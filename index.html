@@ -335,6 +335,14 @@ footer.foot b{font-family:var(--serif);font-weight:400;font-size:20px;color:var(
 .price.hot .tag,.price.hot .from,.price.hot .what,.price:hover .tag,.price:hover .from,.price:hover .what{color:#5E584F}
 .price:hover{color:var(--ink)}
 .fine{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px;color:var(--muted);font-size:14px}
+/* print prices */
+.pp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px;margin-top:40px}
+.pp h3{margin:0 0 4px;font-family:var(--serif);font-weight:400;font-size:30px}
+.pp .sub{margin:0 0 14px;font-size:14px;color:#4A4946}
+.pp ul{list-style:none;margin:0;padding:0}
+.pp li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #B9B9B6;font-size:16px}
+.pp li b{font-family:var(--serif);font-weight:400;font-size:20px;white-space:nowrap}
+.wallband .fine{color:#4A4946}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px;align-items:center}
 .about-ph{height:560px}
 .contact-lines{display:flex;flex-direction:column;gap:6px;font-size:18px;margin-top:8px}
@@ -382,13 +390,14 @@ form textarea{min-height:180px;resize:vertical}
 
 @media(max-width:900px){
   .price-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .two{grid-template-columns:1fr;gap:32px}
   .about-ph{height:440px}
   .band{padding-block:72px}
   .pv{padding-block:64px 8px}
   .pv.wallband{margin-top:64px;padding-block:64px}
 }
-@media(max-width:520px){.price-grid{grid-template-columns:1fr}.price{padding:22px 20px}.price .amt{font-size:42px}}
+@media(max-width:520px){.price-grid{grid-template-columns:1fr}.pp-grid{grid-template-columns:1fr}.price{padding:22px 20px}.price .amt{font-size:42px}}
 </style>
 </head>
 <body>
@@ -399,6 +408,7 @@ form textarea{min-height:180px;resize:vertical}
 <nav class="topnav" aria-label="Main">
 <a class="hide-m" href="#galleries">Galleries</a>
 <a class="hide-m" href="#pricing">Pricing</a>
+<a class="hide-m" href="#prints">Prints</a>
 <a class="hide-m" href="#about">About</a>
 <a class="book" href="#contact">Book</a>
 </nav>
@@ -441,6 +451,50 @@ form textarea{min-height:180px;resize:vertical}
 <span>Travel included within 30 km of London, Ontario. Happy to go further for the right session.</span>
 <span>Additional edited images $25 each.</span>
 <span>Gallery delivered within 48 hours.</span>
+</div>
+</div>
+</section>
+
+<section class="band wallband" id="prints">
+<div class="wrap">
+<p class="eyebrow" style="margin-bottom:12px">Fine art prints</p>
+<h2>Print prices</h2>
+<p class="pv-intro" style="max-width:560px">Signed archival pigment prints, made to order. Prices are per print, in Canadian dollars. Some images suit some sizes better than others, so ask and I’ll tell you honestly.</p>
+<div class="pp-grid">
+<div class="pp"><h3>Fine art paper</h3><p class="sub">Cotton rag paper, unframed</p><ul>
+<li><span>8 × 10 in</span><b>$95</b></li>
+<li><span>11 × 14 in</span><b>$150</b></li>
+<li><span>12 × 18 in</span><b>$225</b></li>
+<li><span>16 × 20 in</span><b>$375</b></li>
+<li><span>16 × 24 in</span><b>$395</b></li>
+<li><span>20 × 30 in</span><b>$575</b></li>
+<li><span>24 × 36 in</span><b>$850</b></li>
+<li><span>30 × 40 in</span><b>$1,150</b></li>
+<li><span>36 × 54 in</span><b>$1,650</b></li>
+</ul></div>
+<div class="pp"><h3>Canvas</h3><p class="sub">Gallery wrap, ready to hang</p><ul>
+<li><span>16 × 24 in</span><b>$495</b></li>
+<li><span>20 × 30 in</span><b>$695</b></li>
+<li><span>24 × 36 in</span><b>$950</b></li>
+<li><span>30 × 40 in</span><b>$1,300</b></li>
+<li><span>36 × 54 in</span><b>$1,900</b></li>
+<li><span>45 × 45 in</span><b>$2,250</b></li>
+<li><span>60 × 60 in</span><b>$2,950</b></li>
+</ul></div>
+<div class="pp"><h3>Acrylic &amp; statement pieces</h3><p class="sub">Large format, made to order</p><ul>
+<li><span>Acrylic, 45 × 45 in</span><b>$2,400</b></li>
+<li><span>Fog Tree, canvas 60 × 72 in</span><b>$3,950</b></li>
+<li><span>Other sizes and finishes</span><b>Ask</b></li>
+</ul></div>
+</div>
+<div class="art-ctas">
+<a class="btn" href="#contact" onclick="event.preventDefault();orderPrint()">Order a print</a>
+<a class="btn ghost" href="#contact" onclick="prefillContact('Fine Art Question','')">Ask a question</a>
+</div>
+<div class="fine">
+<span>Plus applicable taxes and shipping.</span>
+<span>Framing quoted on request.</span>
+<span>Shipped across Canada.</span>
 </div>
 </div>
 </section>
