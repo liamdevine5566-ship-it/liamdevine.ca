@@ -343,6 +343,8 @@ footer.foot b{font-family:var(--serif);font-weight:400;font-size:20px;color:var(
 .pp li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #B9B9B6;font-size:16px}
 .pp li b{font-family:var(--serif);font-weight:400;font-size:20px;white-space:nowrap}
 .wallband .fine{color:#4A4946}
+.pp-block{margin-top:64px;padding-top:44px;border-top:1px solid #B9B9B6;text-align:left}
+.pp-title{margin:0 0 10px;font-family:var(--serif);font-weight:400;font-size:clamp(30px,4vw,42px)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px;align-items:center}
 .about-ph{height:560px}
 .contact-lines{display:flex;flex-direction:column;gap:6px;font-size:18px;margin-top:8px}
@@ -408,7 +410,6 @@ form textarea{min-height:180px;resize:vertical}
 <nav class="topnav" aria-label="Main">
 <a class="hide-m" href="#galleries">Galleries</a>
 <a class="hide-m" href="#pricing">Pricing</a>
-<a class="hide-m" href="#prints">Prints</a>
 <a class="hide-m" href="#about">About</a>
 <a class="book" href="#contact">Book</a>
 </nav>
@@ -455,10 +456,9 @@ form textarea{min-height:180px;resize:vertical}
 </div>
 </section>
 
-<section class="band wallband" id="prints">
-<div class="wrap">
-<p class="eyebrow" style="margin-bottom:12px">Fine art prints</p>
-<h2>Print prices</h2>
+<template id="printPricesTpl">
+<div class="pp-block">
+<h3 class="pp-title">Print prices</h3>
 <p class="pv-intro" style="max-width:560px">Signed archival pigment prints, made to order. Prices are per print, in Canadian dollars. Some images suit some sizes better than others, so ask and I’ll tell you honestly.</p>
 <div class="pp-grid">
 <div class="pp"><h3>Fine art paper</h3><p class="sub">Cotton rag paper, unframed</p><ul>
@@ -487,17 +487,13 @@ form textarea{min-height:180px;resize:vertical}
 <li><span>Other sizes and finishes</span><b>Ask</b></li>
 </ul></div>
 </div>
-<div class="art-ctas">
-<a class="btn" href="#contact" onclick="event.preventDefault();orderPrint()">Order a print</a>
-<a class="btn ghost" href="#contact" onclick="prefillContact('Fine Art Question','')">Ask a question</a>
-</div>
 <div class="fine">
 <span>Plus applicable taxes and shipping.</span>
 <span>Framing quoted on request.</span>
 <span>Shipped across Canada.</span>
 </div>
 </div>
-</section>
+</template>
 
 <section class="band" id="about">
 <div class="wrap two">
@@ -1219,6 +1215,8 @@ function sectionFor(folder, photos){
     const q = el('a', '', 'Ask a question'); q.href = '#contact'; q.onclick = () => prefillContact('Fine Art Question', '');
     ctas.appendChild(o); ctas.appendChild(q);
     wrap.appendChild(ctas);
+    const tpl = document.getElementById('printPricesTpl');
+    if(tpl) wrap.appendChild(tpl.content.cloneNode(true));
   } else if(folder === 'showcase'){
       const box = el('div');
     wrap.appendChild(box);
