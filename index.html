@@ -1,4 +1,4 @@
-<!-- site build: v8 even previews (Dec 2026) -->
+<!-- site build: v9 cover photos (Dec 2026) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -557,13 +557,14 @@ function imgUrl(p, w){
 
 // ---- site settings (live categories + text tiles) ----
 async function loadSiteConfig(){
-  const out = {vis: Object.assign({}, DEFAULT_VIS), texts: {}};
+  const out = {vis: Object.assign({}, DEFAULT_VIS), texts: {}, covers: {}};
   try{
     const res = await fetch(`https://res.cloudinary.com/${CLOUD_NAME}/raw/upload/portfolio-config.json?v=${Date.now()}`, {cache:'no-store'});
     if(!res.ok) throw new Error('no config');
     const cfg = await res.json();
     (cfg.categories || []).forEach(c => { if(c.folder in out.vis) out.vis[c.folder] = c.visibility; });
     if(cfg.texts && typeof cfg.texts === 'object') out.texts = cfg.texts;
+    if(cfg.covers && typeof cfg.covers === 'object') out.covers = cfg.covers;
   }catch(e){ /* defaults stand */ }
   return out;
 }
@@ -1051,14 +1052,16 @@ const isPhoneGrid = () => window.matchMedia('(max-width:900px)').matches;
 function cropUrl(p, ar, w){
   return `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/f_auto,q_auto,c_fill,g_auto:faces,ar_${ar},w_${w}/v${p.version}/${p.public_id}.${p.format}`;
 }
-function planPreview(photos, cols, art){
+function planPreview(photos, cols, art, opts){
+  const cover = opts && opts.cover ? photos.find(p => p.public_id === opts.cover) : null;
+  const ordered = cover ? [cover].concat(photos.filter(p => p !== cover)) : photos;
   const ratio = p => (p.w && p.h) ? p.w / p.h : 1;
   if(art){
     const n = Math.min(photos.length, cols * 2);
     const full = n - n % cols;
-    return [{kind:'frames', items: photos.slice(0, full || n)}];
+    return [{kind:'frames', items: ordered.slice(0, full || n)}];
   }
-  const pool = photos.slice(0, 14);
+  const pool = ordered.slice(0, 14);
   const flats = pool.filter(p => ratio(p) > 1.2);
   const ups = pool.filter(p => ratio(p) <= 1.2);
   const rows = [];
@@ -1095,7 +1098,7 @@ function renderPreviewGrid(box, photos, opts){
     const cols = isPhoneGrid() ? 2 : 3;
     box.innerHTML = '';
     box.className = 'pgrid';
-    planPreview(photos, cols, opts.art).forEach(row => {
+    planPreview(photos, cols, opts.art, opts).forEach(row => {
       if(row.kind === 'banner'){
         row.items.forEach(p => box.appendChild(previewFig(p, 'banner', cropUrl(p, cols === 2 ? '3:2' : '2:1', cols === 2 ? 1200 : 2000), 0, photos, opts.onOpen)));
       } else if(row.kind === 'up'){
@@ -1158,7 +1161,7 @@ function sectionFor(folder, photos){
     wrap.appendChild(intro);
     const grid = el('div');
     wrap.appendChild(grid);
-    renderPreviewGrid(grid, photos, {art: true, onOpen: open});
+    renderPreviewGrid(grid, photos, {art: true, onOpen: open, cover: SITE.covers[folder]});
     wrap.appendChild(bigButton(folder, label, n));
     const ctas = el('div', 'art-small');
     const o = el('a', '', 'Order a print'); o.href = '#contact'; o.onclick = e => { e.preventDefault(); orderPrint(); };
@@ -1168,12 +1171,12 @@ function sectionFor(folder, photos){
   } else if(folder === 'showcase'){
       const box = el('div');
     wrap.appendChild(box);
-    renderPreviewGrid(box, photos, {onOpen: open});
+    renderPreviewGrid(box, photos, {onOpen: open, cover: SITE.covers[folder]});
     wrap.appendChild(bigButton(folder, label, n));
   } else {
     const box = el('div');
     wrap.appendChild(box);
-    renderPreviewGrid(box, photos, {onOpen: open});
+    renderPreviewGrid(box, photos, {onOpen: open, cover: SITE.covers[folder]});
     wrap.appendChild(bigButton(folder, label, n));
   }
   sec.appendChild(wrap);

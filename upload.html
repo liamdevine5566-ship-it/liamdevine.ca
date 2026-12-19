@@ -1,4 +1,4 @@
-<!-- app build: portfolio-v3 (tile sizes, titles/captions/blurbs, text tiles, multi-photo hero) -->
+<!-- app build: portfolio-v4 (cover photo per category) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -456,6 +456,7 @@ Tap the gear &#9881; and enter your API key &amp; secret (they're in your Notes 
 <h2>Photo details</h2>
 <div class="ov-photo"><img id="detThumb" alt=""/><span class="ov-name" id="detName"></span></div>
 
+<label class="sw" id="detCoverRow" for="detCover" style="border-color:rgba(232,135,58,.6)"><span>★ Cover photo for this category<br/><span style="font-size:.74rem;color:var(--text-dim)">the big photo at the top of this section on the homepage</span></span><input type="checkbox" id="detCover"/></label>
 <label class="field-label" id="detSizeLabel">Tile size on the website</label>
 <div class="seg" id="detSize"></div>
 <div class="size-demo" id="detDemo" aria-hidden="true"></div>
@@ -531,6 +532,8 @@ const CONFIG_URL = `https://res.cloudinary.com/${CLOUD_NAME}/raw/upload/portfoli
 let catVis = Object.assign({}, DEFAULT_VIS);
 // Text tiles per category: {portraits:[{id,title,blurb,after,on}], …} — kept in the same config file
 let siteTexts = {};
+// Cover photo per category: {portraits: 'portfolio/portraits/name', …}
+let siteCovers = {};
 let configLoaded = false;
 
 function visibleCats(){
@@ -544,6 +547,7 @@ async function loadConfig(){
       const cfg = await res.json();
       (cfg.categories || []).forEach(c => { if(c.folder in catVis) catVis[c.folder] = c.visibility; });
       if(cfg.texts && typeof cfg.texts === 'object') siteTexts = cfg.texts;
+      if(cfg.covers && typeof cfg.covers === 'object') siteCovers = cfg.covers;
     }
     if(res.ok || res.status === 404) configLoaded = true;
   }catch(e){ /* offline or no config yet — defaults stand */ }
@@ -1049,7 +1053,7 @@ async function saveConfig(){
     // Never overwrite text tiles we haven't seen: if the config didn't load earlier, read it now
     if(!configLoaded){
       const r0 = await fetch(CONFIG_URL + '?v=' + Date.now(), {cache:'no-store'});
-      if(r0.ok){ const c0 = await r0.json(); if(c0.texts && typeof c0.texts === 'object') siteTexts = Object.assign({}, c0.texts, siteTexts); }
+      if(r0.ok){ const c0 = await r0.json(); if(c0.texts && typeof c0.texts === 'object') siteTexts = Object.assign({}, c0.texts, siteTexts); if(c0.covers && typeof c0.covers === 'object') siteCovers = Object.assign({}, c0.covers, siteCovers); }
       else if(r0.status !== 404){ throw new Error('config unreadable'); }
       configLoaded = true;
     }
@@ -1057,7 +1061,8 @@ async function saveConfig(){
       version: 2,
       updated: new Date().toISOString(),
       categories: ALL_CATEGORIES.map(c => ({label:c.label, folder:c.folder, visibility:catVis[c.folder]})),
-      texts: siteTexts
+      texts: siteTexts,
+      covers: siteCovers
     });
     const ts = Math.floor(Date.now()/1000);
     const sig = await sha1hex(`invalidate=true&overwrite=true&public_id=portfolio-config.json&timestamp=${ts}${secret}`);
@@ -2033,8 +2038,7 @@ function detailTags(r, unlocked){
   btn.onclick = ()=> openDetails(r);
   row.appendChild(btn);
   const tag = (txt, on)=>{ const s = document.createElement('span'); s.className = 'mng-tag' + (on ? ' on' : ''); s.textContent = txt; row.appendChild(s); };
-  const sz = TILE_SIZES.find(s => s.v === (d.size || ''));
-  if(mngCategory !== 'fine-art' && d.size) tag(sz.label, true);
+  if(siteCovers[mngCategory] === r.public_id) tag('★ Cover', true);
   if(d.t) tag(mngCategory === 'fine-art' ? 'Print title' : 'Title' + ((d.sh || '').includes('t') ? '' : ' (off)'), (d.sh || '').includes('t') || mngCategory === 'fine-art');
   if(d.c) tag('Caption' + ((d.sh || '').includes('c') ? '' : ' (off)'), (d.sh || '').includes('c'));
   if(d.b) tag('Blurb' + ((d.sh || '').includes('b') ? '' : ' (off)'), (d.sh || '').includes('b'));
@@ -2050,8 +2054,10 @@ function openDetails(r){
   document.getElementById('detName').textContent = r.name;
   detSize = d.size || '';
   renderSizeSeg();
-  ['detSizeLabel','detSize','detDemo','detShowTRow','detCapLabel','detCaption','detShowCRow','detBlurbLabel','detBlurb','detShowBRow']
+  ['detShowTRow','detCapLabel','detCaption','detShowCRow','detBlurbLabel','detBlurb','detShowBRow']
     .forEach(id => { document.getElementById(id).style.display = art ? 'none' : ''; });
+  ['detSizeLabel','detSize','detDemo'].forEach(id => { document.getElementById(id).style.display = 'none'; });
+  document.getElementById('detCover').checked = siteCovers[mngCategory] === r.public_id;
   document.getElementById('detTitle').placeholder = art ? 'e.g. Great Grey' : 'e.g. Quiet light';
   document.getElementById('detTitle').value = d.t;
   document.getElementById('detCaption').value = d.c;
@@ -2061,7 +2067,7 @@ function openDetails(r){
   document.getElementById('detShowB').checked = d.sh.includes('b');
   document.getElementById('detNote').textContent = art
     ? 'Fine Art prints are always shown whole, never cropped. The title appears under the frame and in print orders.'
-    : (mngCategory === 'showcase' ? 'On the homepage Speed & Motion is a swipeable strip; sizes and text show on its gallery page.' : 'The homepage preview always shows the first 5 photos in a fixed layout. Sizes and text show on the gallery page.');
+    : (mngCategory === 'showcase' ? 'On the homepage Speed & Motion is a swipeable strip; sizes and text show on its gallery page.' : 'The homepage shows the cover on top, then your first photos in Reorder order. Titles and captions show on the gallery page.');
   ['detTitle','detCaption','detBlurb'].forEach(updCount);
   document.getElementById('detailsOverlay').classList.add('show');
 }
@@ -2137,8 +2143,16 @@ async function saveDetails(){
       throw new Error(j.error?.message || 'save failed');
     }
     r.d = d;
+    const wantCover = document.getElementById('detCover').checked;
+    const isCover = siteCovers[mngCategory] === r.public_id;
+    if(wantCover !== isCover){
+      const prev = siteCovers;
+      siteCovers = Object.assign({}, siteCovers);
+      if(wantCover) siteCovers[mngCategory] = r.public_id; else delete siteCovers[mngCategory];
+      if(!(await saveConfig())){ siteCovers = prev; throw new Error('cover not saved — check connection'); }
+    }
     renderMngList();
-    showMngStatus('ok', 'DETAILS SAVED — live in a couple minutes');
+    showMngStatus('ok', wantCover && !isCover ? 'COVER SET — live in a couple minutes' : 'DETAILS SAVED — live in a couple minutes');
   }catch(err){
     showMngStatus('err', 'DETAILS NOT SAVED: ' + String(err.message || '').slice(0, 60));
   }
@@ -2339,7 +2353,9 @@ async function doRename(){
   showMngStatus('busy', 'RENAMING\u2026');
   try{
     const toId = r.public_id.split('/').slice(0,-1).concat(newName).join('/');
+    const fromId = r.public_id;
     const j = await renameAsset(r, toId);
+    if(siteCovers[mngCategory] === fromId){ siteCovers = Object.assign({}, siteCovers, {[mngCategory]: j.public_id}); saveConfig(); }
     const oldName = r.name;
     r.public_id = j.public_id;
     r.version = j.version;
@@ -2448,6 +2464,7 @@ async function doMove(){
       throw new Error(j.error?.message || 'tag update failed');
     }
 
+    if(siteCovers[mngCategory] === r.public_id){ siteCovers = Object.assign({}, siteCovers); delete siteCovers[mngCategory]; saveConfig(); }
     // Update both caches so everything on screen matches Cloudinary
     resCache[mngCategory] = (resCache[mngCategory] || []).filter(x => x.public_id !== r.public_id);
     nameCache[mngCategory] = resCache[mngCategory].map(x=>x.name);
@@ -2487,6 +2504,7 @@ async function doDestroy(){
     const res = await cloudFetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/destroy`, {method:'POST', body:form});
     const j = await res.json();
     if(!res.ok || j.result !== 'ok'){ throw new Error(j.error?.message || j.result || 'remove failed'); }
+    if(siteCovers[mngCategory] === r.public_id){ siteCovers = Object.assign({}, siteCovers); delete siteCovers[mngCategory]; saveConfig(); }
     resCache[mngCategory] = resCache[mngCategory].filter(x => x.public_id !== r.public_id);
     nameCache[mngCategory] = resCache[mngCategory].map(x=>x.name);
     renderMngList();
