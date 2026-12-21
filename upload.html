@@ -456,7 +456,7 @@ Tap the gear &#9881; and enter your API key &amp; secret (they're in your Notes 
 <h2>Photo details</h2>
 <div class="ov-photo"><img id="detThumb" alt=""/><span class="ov-name" id="detName"></span></div>
 
-<label class="sw" id="detCoverRow" for="detCover" style="border-color:rgba(232,135,58,.6)"><span>★ Cover photo for this category<br/><span style="font-size:.74rem;color:var(--text-dim)">the big photo at the top of this section on the homepage</span></span><input type="checkbox" id="detCover"/></label>
+<label class="sw" id="detCoverRow" for="detCover" style="display:none"><span>★ Cover photo for this category<br/><span style="font-size:.74rem;color:var(--text-dim)">the big photo at the top of this section on the homepage</span></span><input type="checkbox" id="detCover"/></label>
 <label class="field-label" id="detSizeLabel">Tile size on the website</label>
 <div class="seg" id="detSize"></div>
 <div class="size-demo" id="detDemo" aria-hidden="true"></div>
@@ -2038,7 +2038,7 @@ function detailTags(r, unlocked){
   btn.onclick = ()=> openDetails(r);
   row.appendChild(btn);
   const tag = (txt, on)=>{ const s = document.createElement('span'); s.className = 'mng-tag' + (on ? ' on' : ''); s.textContent = txt; row.appendChild(s); };
-  if(siteCovers[mngCategory] === r.public_id) tag('★ Cover', true);
+
   if(d.t) tag(mngCategory === 'fine-art' ? 'Print title' : 'Title' + ((d.sh || '').includes('t') ? '' : ' (off)'), (d.sh || '').includes('t') || mngCategory === 'fine-art');
   if(d.c) tag('Caption' + ((d.sh || '').includes('c') ? '' : ' (off)'), (d.sh || '').includes('c'));
   if(d.b) tag('Blurb' + ((d.sh || '').includes('b') ? '' : ' (off)'), (d.sh || '').includes('b'));
@@ -2143,7 +2143,7 @@ async function saveDetails(){
       throw new Error(j.error?.message || 'save failed');
     }
     r.d = d;
-    const wantCover = document.getElementById('detCover').checked;
+    const wantCover = false;
     const isCover = siteCovers[mngCategory] === r.public_id;
     if(wantCover !== isCover){
       const prev = siteCovers;

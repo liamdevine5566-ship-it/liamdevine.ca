@@ -1,4 +1,4 @@
-<!-- site build: v10 first photo leads (Dec 2026) -->
+<!-- site build: v10.1 order decides (Dec 2026) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1056,7 +1056,7 @@ function cropUrl(p, ar, w){
   return `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/f_auto,q_auto,c_fill,g_auto:faces,ar_${ar},w_${w}/v${p.version}/${p.public_id}.${p.format}`;
 }
 function planPreview(photos, cols, art, opts){
-  const cover = opts && opts.cover ? photos.find(p => p.public_id === opts.cover) : null;
+  const cover = null;   // the order in the upload app decides; first photo = the big one
   const ordered = cover ? [cover].concat(photos.filter(p => p !== cover)) : photos;
   const ratio = p => (p.w && p.h) ? p.w / p.h : 1;
   if(art){
