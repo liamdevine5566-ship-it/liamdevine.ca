@@ -1,4 +1,4 @@
-<!-- site build: v9 cover photos (Dec 2026) -->
+<!-- site build: v10 first photo leads (Dec 2026) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -214,6 +214,8 @@ footer.foot b{font-family:var(--serif);font-weight:400;font-size:20px;color:var(
 @media(hover:hover){.pgrid figure:hover img{transform:scale(1.04)}}
 .pgrid .up{aspect-ratio:4/5}
 .pgrid .banner{grid-column:1/-1;aspect-ratio:2/1}
+.pgrid .heroup{grid-column:span 2;grid-row:span 2}
+.pgrid .heroup img{position:absolute;inset:0}
 .pgrid .pair{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pgrid .pair figure{aspect-ratio:3/2}
 .pgrid .solo{grid-column:1/-1}
@@ -236,6 +238,7 @@ footer.foot b{font-family:var(--serif);font-weight:400;font-size:20px;color:var(
 @media(max-width:900px){
   .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .pgrid .banner{aspect-ratio:3/2}
+  .pgrid .heroup{grid-column:1/-1;grid-row:auto;aspect-ratio:4/5}
   .pgrid .pair{grid-template-columns:1fr;gap:8px}
   .pgrid .fa{padding:10px}
   .bigbtn{min-height:60px;font-size:13px;letter-spacing:.16em}
@@ -1061,6 +1064,16 @@ function planPreview(photos, cols, art, opts){
     const full = n - n % cols;
     return [{kind:'frames', items: ordered.slice(0, full || n)}];
   }
+  // The FIRST photo in your order (or the ★ Cover) is always the big one on top.
+  // Upright: a big upright tile (no cropping off heads) with smaller ones beside/below.
+  const first = ordered[0];
+  if(first && ratio(first) <= 1.2){
+    const others = ordered.slice(1, 15).filter(p => ratio(p) <= 1.2);
+    const take = cols === 2 ? (others.length >= 4 ? 4 : others.length >= 2 ? 2 : 0)
+                            : (others.length >= 5 ? 5 : others.length >= 2 ? 2 : 0);
+    if(cols !== 2 && take === 0) return [{kind:'solo', items:[first]}];
+    return [{kind:'heroup', items:[first]}, {kind:'up', items: others.slice(0, take)}];
+  }
   const pool = ordered.slice(0, 14);
   const flats = pool.filter(p => ratio(p) > 1.2);
   const ups = pool.filter(p => ratio(p) <= 1.2);
@@ -1099,7 +1112,9 @@ function renderPreviewGrid(box, photos, opts){
     box.innerHTML = '';
     box.className = 'pgrid';
     planPreview(photos, cols, opts.art, opts).forEach(row => {
-      if(row.kind === 'banner'){
+      if(row.kind === 'heroup'){
+        row.items.forEach(p => box.appendChild(previewFig(p, 'heroup', cropUrl(p, '4:5', 1400), 0, photos, opts.onOpen)));
+      } else if(row.kind === 'banner'){
         row.items.forEach(p => box.appendChild(previewFig(p, 'banner', cropUrl(p, cols === 2 ? '3:2' : '2:1', cols === 2 ? 1200 : 2000), 0, photos, opts.onOpen)));
       } else if(row.kind === 'up'){
         row.items.forEach(p => box.appendChild(previewFig(p, 'up', cropUrl(p, '4:5', 900), 0, photos, opts.onOpen)));
