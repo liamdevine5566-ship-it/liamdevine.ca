@@ -125,8 +125,7 @@ body.locked{overflow:hidden}
 .room.real .shot,.room.cafe .front{display:block}
 .tint{display:none;position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:multiply;transition:background-color .5s;-webkit-mask-size:100% 100%;mask-size:100% 100%}
 .room.living .tint{display:block}
-#tCouch{background-color:#fff;-webkit-mask-image:url(images/room/living-couch.webp);mask-image:url(images/room/living-couch.webp)}
-#tPillow{background-color:#d6a048;-webkit-mask-image:url(images/room/living-pillows.webp);mask-image:url(images/room/living-pillows.webp)}
+#tCouch{background-color:#fff;-webkit-mask-image:url(images/room/living-couch.webp?2);mask-image:url(images/room/living-couch.webp?2)}
 .sofas{display:none;position:absolute;z-index:3;right:12px;top:max(12px,env(safe-area-inset-top,0px));align-items:center;padding:0 6px 0 14px;background:rgba(11,11,12,.62);color:#fff;font-size:15px}
 .room.living .sofas{display:flex}.sofas em{display:none;font-style:normal}
 .pv .sofas button{width:40px;height:46px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
@@ -322,7 +321,7 @@ window.goatcounter = {path: function(){ return '/gallery/fine-art'; }};
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="See this print on a wall">
 <div class="room" id="room">
 <img class="shot" id="shot" alt="">
-<div class="tint" id="tCouch"></div><div class="tint" id="tPillow"></div>
+<div class="tint" id="tCouch"></div>
 <div class="floor" id="floor"></div>
 <div class="furn" id="furn" aria-hidden="true">
 <svg width="0" height="0" style="display:block;position:absolute"><defs>
@@ -504,7 +503,7 @@ const PV = {on: false, i: 0, opt: null, room: 'gallery'};
 // floor/top/low/cx in photo pixels. Its table, chairs and bulbs sit in front of the print.
 const ROOMS = {
   gallery: {name: 'Gallery', low: 24, note: 'Shown to scale. The bench is 5 feet wide.'},
-  living: {name: 'Living room', photo: 'images/room/living-room.webp', w: 3500, h: 2000, ppi: 14.7, cx: 1740, edge: 500, top: 40, clear: 1130, low: 1165, floor: 1710, wide: 2000, tints: true, note: 'Shown close to scale. The couch is 95 inches wide.'},
+  living: {name: 'Living room', photo: 'images/room/living-room.webp?2', w: 3500, h: 2000, ppi: 14.7, cx: 1740, edge: 500, top: 40, clear: 1130, low: 1165, floor: 1710, wide: 2000, tints: true, note: 'Shown close to scale. The couch is 95 inches wide.'},
   cafe: {name: 'Coffee shop', photo: 'images/room/coffee-shop.webp', front: 'images/room/coffee-shop-front.webp', bulb: true, over: 'Too big for this café. Here it is in the gallery.', w: 2160, h: 1717, ppi: 14.6, cx: 1080, edge: 605, top: 20, clear: 985, low: 1075, floor: 1455, wide: 1120, note: 'Shown close to scale. The table is 30 inches high.'}
 };
 let openChoice = null;
@@ -569,7 +568,7 @@ function openPrint(i){
   PV.opt = limitedOf(p) || (PV.pick ? sized(p, PV.pick.long, PV.pick.fin) : startSize(p));
   $id('prImg').src = imgUrl(p, 1400); $id('prImg').alt = p.alt;
   $id('pv').classList.add('show'); document.body.classList.add('locked');
-  drawPanel(); hang(); pillows(p);
+  drawPanel(); hang();
   if(!again){ history.pushState({ldPrint: true}, ''); document.querySelector('.pclose').focus({preventScroll: true}); }
   [1, -1].forEach(d => { const n = PHOTOS[(i + d + PHOTOS.length) % PHOTOS.length]; new Image().src = imgUrl(n, 1400); });
 }
@@ -660,44 +659,20 @@ function dress(pr, o, k){
   const [W, H] = frameSize(w, h), b = Math.max(2, .8 * k), s = Math.min((w - 2) / w, (h - 2) / h);
   pr.style.borderWidth = b + 'px'; pr.style.padding = (H - h * s) / 2 * k - b + 'px ' + ((W - w * s) / 2 * k - b) + 'px';
 }
-// Match the room: pick a couch colour close to your own, and the pillows take
-// a colour from the photograph. Black and white photos keep the mustard ones.
+// Match the room: pick a couch colour close to your own
 const COUCHES = [['Cream', '#ffffff', '#d8d4cc'], ['Grey', '#8f9296', '#7b7e82'], ['Navy', '#465c78', '#38495f'], ['Green', '#6f8468', '#5a6d54'], ['Leather', '#b87a4c', '#96623c']];
 COUCHES.forEach(([name, tint, dot], n) => {
   const b = el('button'), d = el('i'); b.type = 'button'; b.setAttribute('aria-label', name + ' couch'); b.title = name; b.setAttribute('aria-pressed', !n); d.style.background = dot; b.appendChild(d);
   b.onclick = () => { $id('tCouch').style.backgroundColor = tint; $id('sofas').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
   $id('sofas').appendChild(b);
 });
-const MUSTARD = '#d6a048', pillowOf = {};
-function pillows(p){
-  const set = c => { pillowOf[p.public_id] = c; if(PHOTOS[PV.i] === p) $id('tPillow').style.backgroundColor = c; };
-  if(pillowOf[p.public_id]) return set(pillowOf[p.public_id]);
-  const im = new Image(); im.crossOrigin = 'anonymous';
-  im.onerror = () => set(MUSTARD);
-  im.onload = () => {
-    try{
-      const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40);
-      const d = x.getImageData(0, 0, 40, 40).data, bin = Array.from({length: 18}, () => [0, 0, 0]); let total = 0;
-      for(let i = 0; i < d.length; i += 4){
-        const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, hi = Math.max(r, g, b), lo = Math.min(r, g, b), ch = hi - lo;
-        if(ch < .1) continue;
-        const h = (hi === r ? (g - b) / ch + 6 : hi === g ? (b - r) / ch + 2 : (r - g) / ch + 4) % 6 * 60, k = bin[Math.floor(h / 20)];
-        k[0] += ch; k[1] += h * ch; k[2] += ch / hi * ch; total += ch;
-      }
-      const top = bin.reduce((m, n) => n[0] > m[0] ? n : m);
-      if(total / 1600 < .035) return set(MUSTARD);
-      set('hsl(' + Math.round(top[1] / top[0]) + ',' + Math.round(Math.min(.4, Math.max(.26, top[2] / top[0] * .7)) * 100) + '%,54%)');
-    }catch(e){ set(MUSTARD); }
-  };
-  im.src = imgUrl(p, 64);
-}
 // A real room: the photo fills the space, and the print hangs on its wall at the photo's own scale
 function hangInPhoto(room, R, W, H, bw, bh, o){
   room.className = 'room real ' + PV.room; $id('scaleNote').textContent = R.note;
   const s = Math.max(W / R.w, H / R.h), k = R.ppi * s, cx = Math.max(R.cx, R.edge + bw * R.ppi / 2), left = Math.min(Math.max(cx * s - W / 2, 0), R.w * s - W);
   const shot = $id('shot'), front = $id('front');
   if(shot.dataset.of !== PV.room){ shot.dataset.of = PV.room; shot.src = R.photo; if(R.front) front.src = R.front; }
-  if(R.tints) [$id('tCouch'), $id('tPillow')].forEach(e => { e.style.width = R.w * s + 'px'; e.style.height = R.h * s + 'px'; e.style.left = -left + 'px'; });
+  if(R.tints) [$id('tCouch')].forEach(e => { e.style.width = R.w * s + 'px'; e.style.height = R.h * s + 'px'; e.style.left = -left + 'px'; });
   shot.style.width = R.w * s + 'px'; shot.style.height = R.h * s + 'px'; shot.style.left = -left + 'px';
   front.style.width = 640 * s + 'px'; front.style.height = 1250 * s + 'px'; front.style.left = 1120 * s - left + 'px';
   const h = bh * R.ppi, eye = R.floor - 60 * R.ppi - h / 2;            // centred 60 inches up, clear of the chairs if it can be
