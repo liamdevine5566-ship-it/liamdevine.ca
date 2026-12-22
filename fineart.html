@@ -610,7 +610,11 @@ function renderPrices(){
     const d = el('div', 'pp'); d.appendChild(el('h3', '', s.h));
     if(s.sub) d.appendChild(el('p', 'sub', s.sub));
     const ul = el('ul');
-    (s.rows || []).forEach(r => { const li = el('li'); li.appendChild(el('span', '', r[0])); li.appendChild(el('b', '', r[1])); ul.appendChild(li); });
+    (s.rows || []).forEach(r => {
+      // the opening print has one price: whatever is set under Opening print
+      const h = CFG.hero || {}, same = h.price && h.title && r[0].toLowerCase().startsWith(h.title.toLowerCase());
+      const li = el('li'); li.appendChild(el('span', '', r[0])); li.appendChild(el('b', '', same ? h.price : r[1])); ul.appendChild(li);
+    });
     d.appendChild(ul); grid.appendChild(d);
   });
 }

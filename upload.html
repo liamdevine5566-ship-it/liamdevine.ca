@@ -2802,6 +2802,7 @@ function faOpenHero(){
 function faHeroImg(){ const r = faHeroPick && faById(faHeroPick), i = faEl('faHeroImg'); i.hidden = !r; if(r) i.src = mngThumb(r); }
 function faHeroDone(){
   faDraft.hero = {on: faEl('faHeroOn').checked, id: faHeroPick, title: faEl('faHeroT').value.trim(), text: faEl('faHeroX').value.trim(), price: faEl('faHeroP').value.trim()};
+  faPushHeroPrice();
   // a photo picked for the top has to be showing on the page
   const x = faDraft.items.find(y => y.id === faHeroPick);
   if(x && faDraft.hero.on) delete x.hide;
@@ -2814,8 +2815,15 @@ function faOpenText(){
 }
 function faTextDone(){ faDraft.intro = faEl('faIntro').value.trim(); faDraft.from = faEl('faFrom').value.trim(); faClose('faTextOverlay'); faChanged(); }
 
+// One price, everywhere: the opening print's price and its line in the price
+// list always match, and "From $…" follows the cheapest size.
+const faIsHeroRow = r => { const n = ((faDraft.hero || {}).title || '').trim().toLowerCase(); return !!n && r[0].toLowerCase().startsWith(n); };
+const faLowest = list => { const v = (list || []).flatMap(s => s.rows.map(r => /^\$\s*[\d,.]+$/.test(r[1].trim()) ? parseFloat(r[1].replace(/[^\d.]/g, '')) : NaN)).filter(n => n > 0); return v.length ? Math.min(...v) : 0; };
+const faMoney = n => '$' + n.toLocaleString('en-CA');
+function faPushHeroPrice(){ const p = (faDraft.hero || {}).price; if(p) (faDraft.prices || []).forEach(s => s.rows.forEach(r => { if(faIsHeroRow(r)) r[1] = p; })); }
 function faOpenPrices(){
   if(!faReady()) return;
+  faPushHeroPrice();
   const box = faEl('faPriceFields'); box.innerHTML = ''; faEl('faPriceErr').textContent = '';
   (faDraft.prices || []).forEach((s, i) => {
     const l = document.createElement('label'); l.className = 'field-label'; l.htmlFor = 'faPr' + i; l.textContent = s.h;
@@ -2835,7 +2843,12 @@ function faPricesDone(){
     return {h: s.h, sub: s.sub, rows};
   });
   if(bad){ faEl('faPriceErr').textContent = 'This line needs a size, then =, then a price: ' + bad; return; }
-  faDraft.prices = next; faClose('faPricesOverlay'); faChanged();
+  const was = 'From ' + faMoney(faLowest(faDraft.prices)), low = faLowest(next);
+  faDraft.prices = next;
+  const hr = next.flatMap(s => s.rows).find(faIsHeroRow);
+  if(hr && faDraft.hero) faDraft.hero.price = hr[1];
+  if(low && (faDraft.from || '').trim() === was) faDraft.from = 'From ' + faMoney(low);
+  faClose('faPricesOverlay'); faChanged();
 }
 
 // Picker: add a photo from any gallery (it stays in its own gallery too),
