@@ -123,15 +123,12 @@ body.locked{overflow:hidden}
 .room.living{background:linear-gradient(180deg,#bfb3a1 0%,#d6cbba 55%,#c9bda9 100%)}
 .room.living::before{background:radial-gradient(34% 40% at 82% 46%,rgba(255,224,168,.6),rgba(255,224,168,0) 72%),radial-gradient(60% 60% at 44% 30%,rgba(255,250,238,.55),rgba(255,250,238,0) 72%),linear-gradient(90deg,rgba(50,38,24,.25),rgba(50,38,24,0) 24%)}
 .room.living .floor{background:linear-gradient(180deg,#8d6b49,#5f452d)}
-.room.cafe{background:linear-gradient(180deg,#28332c 0%,#3f4d43 45%,#35423a 100%)}
-.room.cafe::before{background:radial-gradient(46% 52% at 50% 36%,rgba(255,214,150,.42),rgba(255,214,150,0) 74%)}
-.room.cafe .floor{background:linear-gradient(180deg,#3b2f26,#1f1813)}
-.room.cafe .floor::before{background:#1f2822;box-shadow:none}
+.room.cafe{background:#2a1d17}.room.cafe::before,.room.cafe .floor,.room.cafe .furn{display:none}
+.shot,.front{display:none;position:absolute;left:0;top:0;max-width:none;pointer-events:none}
+.room.cafe .shot,.room.cafe .front{display:block}
 .furn{position:absolute;left:50%;pointer-events:none}
 .furn svg{display:none;width:100%;height:100%;overflow:visible}
-.room.gallery .f-gallery,.room.living .f-living,.room.cafe .f-cafe{display:block}
-.pend{display:none;position:absolute;top:0;pointer-events:none}
-.room.cafe .pend{display:block}.pend svg{display:block;width:100%;height:100%;overflow:visible}
+.room.gallery .f-gallery,.room.living .f-living{display:block}
 .room.cafe .pr{box-shadow:0 2px 3px rgba(0,0,0,.5),0 16px 26px -6px rgba(0,0,0,.6),0 36px 50px -18px rgba(0,0,0,.55)}
 .where{display:flex;gap:0;border:1px solid #5a5751}
 .where button{flex:1;min-height:46px;padding:0 8px;border:0;border-left:1px solid #5a5751;background:transparent;color:var(--paper);font-family:var(--sans);font-size:16px;white-space:nowrap;cursor:pointer}
@@ -142,6 +139,7 @@ body.locked{overflow:hidden}
 .pr{position:absolute;left:50%;transform:translate(-50%,0);transition:width .5s cubic-bezier(.3,.8,.3,1),height .5s cubic-bezier(.3,.8,.3,1),bottom .5s cubic-bezier(.3,.8,.3,1);box-shadow:0 2px 3px rgba(20,14,8,.35),0 14px 22px -6px rgba(20,14,8,.45),0 34px 50px -18px rgba(20,14,8,.4)}
 .pr img{display:block;width:100%;height:100%;object-fit:fill}
 .pr.paper{background:#fbfaf7;box-shadow:0 1px 2px rgba(20,14,8,.4),0 6px 12px -4px rgba(20,14,8,.35)}
+.room.cafe .pr::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--bx,80%) var(--by,20%),rgba(255,176,84,.26),rgba(255,176,84,0) var(--br,40%)),rgba(60,28,8,.07)}
 .scale{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:2;white-space:nowrap;padding:2px 12px;font-size:14px;color:#fff8ec;background:rgba(20,15,10,.62)}
 .pv button.rnd{position:absolute;z-index:3;width:48px;height:48px;border:0;border-radius:50%;background:rgba(11,11,12,.62);color:#fff;font-size:20px;cursor:pointer;line-height:1}
 .pv button.rnd:hover{background:var(--ink)}
@@ -312,9 +310,8 @@ window.goatcounter = {path: function(){ return '/gallery/fine-art'; }};
 
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="See this print on a wall">
 <div class="room" id="room">
+<img class="shot" id="shot" alt="">
 <div class="floor" id="floor"></div>
-<div class="pend" id="pend1" aria-hidden="true"><svg viewBox="0 0 20 40" preserveAspectRatio="xMidYMax meet"><use href="#lamp"/></svg></div>
-<div class="pend" id="pend2" aria-hidden="true"><svg viewBox="0 0 20 40" preserveAspectRatio="xMidYMax meet"><use href="#lamp"/></svg></div>
 <div class="furn" id="furn" aria-hidden="true">
 <svg width="0" height="0" style="display:block;position:absolute"><defs>
 <radialGradient id="gl"><stop offset="0" stop-color="#ffdf9e" stop-opacity=".85"/><stop offset="1" stop-color="#ffdf9e" stop-opacity="0"/></radialGradient>
@@ -322,10 +319,6 @@ window.goatcounter = {path: function(){ return '/gallery/fine-art'; }};
 <linearGradient id="sofaS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#677780"/><stop offset="1" stop-color="#4a5860"/></linearGradient>
 <linearGradient id="lea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5693a"/><stop offset="1" stop-color="#744524"/></linearGradient>
 <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e3c1"/><stop offset="1" stop-color="#ffd993"/></linearGradient>
-<linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1a1a"/><stop offset=".35" stop-color="#474440"/><stop offset="1" stop-color="#121212"/></linearGradient>
-<g id="lamp"><circle cx="10" cy="38" r="24" fill="url(#gl)" opacity=".7"/><path d="M10 -200V27" stroke="#0e0e0e" stroke-width=".5"/><path d="M8.6 25.5h2.8l.6 2.6h-4z" fill="#b98a3e"/><path d="M2.4 37.6C2.4 31.4 5.6 28 10 28s7.6 3.4 7.6 9.6z" fill="url(#metal)"/><ellipse cx="10" cy="37.6" rx="7.6" ry="1.3" fill="#ffe7b4"/></g>
-<g id="cup"><ellipse cx="0" cy=".3" rx="2.9" ry=".6" fill="#cfc9bd"/><path d="M-1.8-2.9h3.6c0 2-.6 3-1.1 3h-1.4c-.5 0-1.1-1-1.1-3z" fill="#f4efe5"/><path d="M1.7-2.4c1.3-.1 1.3 1.5-.2 1.6" fill="none" stroke="#f4efe5" stroke-width=".4"/><ellipse cx="0" cy="-2.9" rx="1.8" ry=".35" fill="#5a3620"/></g>
-<g id="table"><ellipse cx="0" cy="8.6" rx="11" ry="1.6" fill="#000" opacity=".4"/><rect x="-.9" y="-20.5" width="1.8" height="28" fill="url(#metal)"/><path d="M-7.5 8.4c1-1.7 4-2.3 7.5-2.3s6.500 .6 7.500 2.300z" fill="#161616"/><ellipse cx="0" cy="-20.3" rx="12" ry="1.900" fill="#8c8a84"/><ellipse cx="0" cy="-21" rx="12" ry="1.900" fill="#ece9e2"/></g>
 </defs></svg>
 <svg class="f-gallery" viewBox="-80 -110 160 125"><ellipse cx="0" cy="4.900" rx="31" ry="1" fill="#000" opacity=".28"/><path d="M-24.800-5.800-26.400 4.600h1.200l2.600-10.400zM24.800-5.800 26.400 4.600h-1.200l-2.600-10.400z" fill="#2c2119"/><rect x="-30" y="-7.400" width="60" height="2" rx=".3" fill="#3a2b20"/><rect x="-29.400" y="-11.400" width="58.800" height="4.200" rx="1.300" fill="#7d5636"/><rect x="-29.400" y="-11.400" width="58.800" height="1.500" rx=".8" fill="#96683f"/><path d="M-10-11.200v3.900M10-11.200v3.900" stroke="#5b3d26" stroke-width=".25"/></svg>
 <svg class="f-living" viewBox="-80 -110 160 125">
@@ -340,14 +333,9 @@ window.goatcounter = {path: function(){ return '/gallery/fine-art'; }};
 <rect x="-42" y="-21.500" width="8.500" height="23" rx="3.200" fill="url(#sofaS)"/><rect x="33.500" y="-21.500" width="8.500" height="23" rx="3.200" fill="url(#sofaS)"/>
 <rect x="-32" y="-27" width="14" height="13" rx="2.400" fill="#d8a24a" transform="rotate(-9 -25 -20)"/><rect x="18" y="-27" width="14" height="13" rx="2.400" fill="#e6dccb" transform="rotate(8 25 -20)"/>
 </svg>
-<svg class="f-cafe" viewBox="-80 -110 160 125">
-<rect x="-400" y="-37" width="800" height="1.600" fill="#8a5a33"/><rect x="-400" y="-35.400" width="800" height="36" fill="#27312b"/>
-<ellipse cx="0" cy="3.500" rx="400" ry="1.500" fill="#000" opacity=".4"/>
-<g id="banq"><rect x="-240" y="-31" width="480" height="19" rx="2" fill="url(#lea)"/><path d="M-210-31v18M-190-31v18M-170-31v18M-150-31v18M-130-31v18M-110-31v18M-90-31v18M-70-31v18M-50-31v18M-30-31v18M-10-31v18M10-31v18M30-31v18M50-31v18M70-31v18M90-31v18M110-31v18M130-31v18M150-31v18M170-31v18M190-31v18M210-31v18" stroke="#5c3519" stroke-width=".5"/><rect x="-240" y="-31" width="480" height="1.600" rx=".8" fill="#c08350"/><rect x="-240" y="-14" width="480" height="6" rx="1.800" fill="#a96d3d"/><rect x="-240" y="-14" width="480" height="1.400" rx=".7" fill="#c98f5b"/><rect x="-240" y="-8.500" width="480" height="11.500" fill="#1b1512"/></g>
-<use href="#table" x="-30" y="0"/><use href="#table" x="30" y="0"/><use href="#cup" x="-34" y="-21.500"/><use href="#cup" x="-26" y="-20.800"/><use href="#cup" x="31" y="-21.200"/>
-</svg>
 </div>
 <div class="pr" id="pr"><img id="prImg" alt=""/></div>
+<img class="front" id="front" alt="">
 <div class="scale" id="scaleNote"></div>
 <button class="rnd pclose" onclick="closePrint()" aria-label="Close">×</button>
 <button class="rnd pprev" onclick="stepPrint(-1)" aria-label="Previous photograph">❮</button>
@@ -513,11 +501,13 @@ window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() =
 
 // ---- on the wall ----
 const PV = {on: false, i: 0, opt: null, room: 'gallery'};
-// Three rooms, all drawn in real inches. low = the lowest a print can hang there.
+// The rooms, in real inches. low = the lowest a print can hang there.
+// The coffee shop is a photograph: ppi = its pixels per inch at the wall (from the table and the brick),
+// floor/top/low/cx in photo pixels. Its table, chairs and bulbs sit in front of the print.
 const ROOMS = {
   gallery: {name: 'Gallery', low: 24, note: 'Shown to scale. The bench is 5 feet wide.'},
   living: {name: 'Living room', low: 39, note: 'Shown to scale. The sofa is 7 feet wide.'},
-  cafe: {name: 'Coffee shop', low: 42, note: 'Shown to scale. The tables are 2 feet wide.'}
+  cafe: {name: 'Coffee shop', photo: 'images/room/coffee-shop.webp', front: 'images/room/coffee-shop-front.webp', w: 2160, h: 1717, ppi: 14.6, cx: 1080, edge: 605, top: 20, clear: 985, low: 1075, floor: 1455, wide: 1120, note: 'Shown close to scale. The table is 30 inches high.'}
 };
 let openChoice = null;
 const SIZE_RE = /(\d+(?:\.\d+)?)\s*[×xX]\s*(\d+(?:\.\d+)?)/;
@@ -664,21 +654,39 @@ function drawPanel(opts){
   acts.appendChild(a); acts.appendChild(f); box.appendChild(acts);
   box.appendChild(el('p', 'fineprint', 'Sizes in inches, and they follow the shape of the photograph. I’ll confirm the size, finish and price with you before anything is printed, and tell you honestly if a photo won’t hold up that big.'));
 }
+// A real room: the photo fills the space, and the print hangs on its wall at the photo's own scale
+function hangInPhoto(room, R, W, H, bw, bh, o){
+  room.className = 'room cafe'; $id('scaleNote').textContent = R.note;
+  const s = Math.max(W / R.w, H / R.h), k = R.ppi * s, cx = Math.max(R.cx, R.edge + bw * R.ppi / 2), left = Math.min(Math.max(cx * s - W / 2, 0), R.w * s - W);
+  const shot = $id('shot'), front = $id('front');
+  if(!shot.src){ shot.src = R.photo; front.src = R.front; }
+  shot.style.width = R.w * s + 'px'; shot.style.height = R.h * s + 'px'; shot.style.left = -left + 'px';
+  front.style.width = 640 * s + 'px'; front.style.height = 1250 * s + 'px'; front.style.left = 1120 * s - left + 'px';
+  const h = bh * R.ppi, eye = R.floor - 60 * R.ppi - h / 2;            // centred 60 inches up, clear of the chairs if it can be
+  const top = Math.max(R.top, Math.min(eye, R.clear - h)), pr = $id('pr');
+  pr.classList.toggle('paper', !!o.paper); pr.style.padding = (o.paper ? k : 0) + 'px';
+  pr.style.width = bw * k + 'px'; pr.style.height = bh * k + 'px'; pr.style.left = cx * s - left + 'px';
+  pr.style.bottom = H - (top + h) * s + 'px';
+  const x0 = cx - bw * R.ppi / 2;                                   // the near bulb warms whatever hangs beside it
+  pr.style.setProperty('--bx', (1525 - x0) * s + 'px'); pr.style.setProperty('--by', (405 - top) * s + 'px'); pr.style.setProperty('--br', 420 * s + 'px');
+}
 // Everything in the room is placed in real inches, then scaled to the screen
 function hang(){
   const room = $id('room'), W = room.clientWidth, H = room.clientHeight, p = PHOTOS[PV.i];
   if(!W || !H) return;
   const o = PV.opt || {a: 24, b: 36, paper: false}, [bw, bh] = realSize(p, o);
-  const R = ROOMS[PV.room];
-  room.className = 'room ' + PV.room; $id('scaleNote').textContent = R.note;
+  let R = ROOMS[PV.room], key = PV.room, note = R.note;
+  if(R.photo){
+    if(bw * R.ppi <= R.wide && bh * R.ppi <= R.low - R.top) return hangInPhoto(room, R, W, H, bw, bh, o);
+    note = 'Too big for this café. Here it is in the gallery.'; key = 'gallery'; R = ROOMS.gallery;
+  }
+  room.className = 'room ' + key; $id('scaleNote').textContent = note; $id('pr').style.left = '';
   const floorIn = 13, seen = Math.max(108, R.low + bh + 9);             // 9 ft of wall, or more for a giant
   const k = Math.min(H / (seen + floorIn), W / Math.max(84, bw + 16)); // pixels per inch: the room steps back as prints grow
   const fl = floorIn * k;
   $id('floor').style.height = fl + 'px'; $id('floor').style.setProperty('--skirt', 4 * k + 'px');
   // the furniture drawing is 160 x 125 inches, with the floor line 15 inches up from its bottom edge
   const fu = $id('furn'); fu.style.width = 160 * k + 'px'; fu.style.height = 125 * k + 'px'; fu.style.marginLeft = -80 * k + 'px'; fu.style.bottom = fl - 15 * k + 'px';
-  const side = Math.max(36, bw / 2 + 13), drop = Math.max(16, seen - 92);   // cafe lamps hang either side of the print
-  [['pend1', -1], ['pend2', 1]].forEach(([id, s]) => { const e = $id(id); e.style.width = 20 * k + 'px'; e.style.height = 40 * k + 'px'; e.style.left = W / 2 + (s * side - 10) * k + 'px'; e.style.top = H - fl - (seen - drop) * k - 38 * k + 'px'; });
   const pr = $id('pr'), m = o.paper ? 1 : 0;                         // paper prints show a 1 inch border
   const centre = Math.max(62, R.low + bh / 2);                       // hung at eye level, clear of the furniture
   pr.classList.toggle('paper', !!o.paper);
