@@ -138,6 +138,7 @@ body.locked{overflow:hidden}
 .where{display:flex;gap:0;border:1px solid #5a5751}
 .where button{flex:1;min-height:46px;padding:0 8px;border:0;border-left:1px solid #5a5751;background:transparent;color:var(--paper);font-family:var(--sans);font-size:16px;white-space:nowrap;cursor:pointer}
 .where button:first-child{border-left:0}
+.full:empty{display:none}.full{background:#232327;padding:11px 16px 3px;font-size:16px;line-height:1.35}.full p{margin:0;color:var(--paper)}.pv .full button{min-height:42px;padding:0;border:0;background:none;color:var(--gold);font-family:var(--sans);font-size:16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .where.fin{margin-bottom:16px}.where.fin button{padding:7px 8px 8px;line-height:1.25}.where.fin small{display:block;font-size:15px;opacity:.78}.big .szs{margin-top:14px}.where.fin button[aria-pressed=true]{background:var(--paper)}
 .where button:hover{background:#1d1d20}
 .where button[aria-pressed=true]{background:var(--gold);color:var(--ink);font-weight:400}
@@ -504,7 +505,7 @@ const PV = {on: false, i: 0, opt: null, room: 'gallery'};
 const ROOMS = {
   gallery: {name: 'Gallery', low: 24, note: 'Shown to scale. The bench is 5 feet wide.'},
   living: {name: 'Living room', photo: 'images/room/living-room.webp?2', w: 3500, h: 2000, ppi: 14.7, cx: 1740, edge: 500, top: 40, clear: 1130, low: 1165, floor: 1710, wide: 2000, tints: true, note: 'Shown close to scale. The couch is 95 inches wide.'},
-  cafe: {name: 'Coffee shop', photo: 'images/room/coffee-shop.webp', front: 'images/room/coffee-shop-front.webp', bulb: true, over: 'Too big for this café. Here it is in the gallery.', w: 2160, h: 1717, ppi: 14.6, cx: 1080, edge: 605, top: 20, clear: 985, low: 1075, floor: 1455, wide: 1120, note: 'Shown close to scale. The table is 30 inches high.'}
+  cafe: {name: 'Coffee shop', photo: 'images/room/coffee-shop.webp', front: 'images/room/coffee-shop-front.webp', bulb: true, w: 2160, h: 1717, ppi: 14.6, cx: 1080, edge: 605, top: 20, clear: 985, low: 1075, floor: 1455, wide: 1120, note: 'Shown close to scale. The table is 30 inches high.'}
 };
 let openChoice = null;
 const SIZE_RE = /(\d+(?:\.\d+)?)\s*[×xX]\s*(\d+(?:\.\d+)?)/;
@@ -559,13 +560,26 @@ function realSize(p, o){
   return [w, h];
 }
 const startSize = p => sized(p, 24, 'framed');
+// The biggest print a room can hold, long side in whole inches. The gallery steps back, so it takes anything.
+const fitsRoom = (R, bw, bh) => !R.photo || (bw * R.ppi <= R.wide && bh * R.ppi <= R.low - R.top);
+function roomMax(p, fin){
+  const R = ROOMS[PV.room]; let L = BIG_MAX;
+  for(; L > BIG_MIN; L--){ const [w, h] = realSize(p, sized(p, L, fin)), [bw, bh] = fin === 'framed' ? frameSize(w, h) : [w, h]; if(fitsRoom(R, bw, bh)) break; }
+  return L;
+}
+// PV.want is the size they asked for; what hangs is that, or the most this wall can take
+function setSize(p, long, fin){
+  PV.want = Math.min(BIG_MAX, long); PV.max = roomMax(p, fin);
+  PV.opt = sized(p, Math.min(PV.want, PV.max), fin);
+}
 function openPrint(i){
   const again = PV.on;
   PV.i = i; PV.on = true;
   const p = PHOTOS[i];
   // keep the size and finish someone picked while they flick through photos
-  if(PV.opt && PV.opt.long) PV.pick = PV.opt;
-  PV.opt = limitedOf(p) || (PV.pick ? sized(p, PV.pick.long, PV.pick.fin) : startSize(p));
+  if(PV.opt && PV.opt.long) PV.pick = PV.opt.fin;
+  const only = limitedOf(p);
+  if(only) PV.opt = only; else setSize(p, PV.want || 24, PV.pick || 'framed');
   $id('prImg').src = imgUrl(p, 1400); $id('prImg').alt = p.alt;
   $id('pv').classList.add('show'); document.body.classList.add('locked');
   drawPanel(); hang();
@@ -581,10 +595,18 @@ function drawPanel(){
   const wh0 = el('div', 'where'); wh0.setAttribute('role', 'group'); wh0.setAttribute('aria-label', 'Room');
   Object.keys(ROOMS).forEach(key => {
     const b = el('button', '', ROOMS[key].name); b.type = 'button'; b.setAttribute('aria-pressed', PV.room === key);
-    b.onclick = () => { PV.room = key; [...wh0.children].forEach(x => x.setAttribute('aria-pressed', x === b)); hang(); };
+    b.onclick = () => { PV.room = key; [...wh0.children].forEach(x => x.setAttribute('aria-pressed', x === b)); if(PV.opt.long) setSize(p, PV.want, PV.opt.fin); update(); };
     wh0.appendChild(b);
   });
   box.appendChild(wh0);
+  const full = el('div', 'full'), fullText = el('p', '', 'That’s as big as this wall can go.'), go = el('button', '', 'See it bigger in the Gallery');
+  full.setAttribute('role', 'status'); go.type = 'button'; go.onclick = () => { wh0.firstChild.click(); wh0.firstChild.focus({preventScroll: true}); };
+  box.appendChild(full);
+  const tell = () => {
+    const on = !!PV.opt.long && PV.max < BIG_MAX && PV.opt.long >= PV.max;
+    if(on === !!full.firstChild || (!on && $id('pr').classList.contains('drag'))) return;   // no jumping about mid-drag
+    full.innerHTML = ''; if(on){ full.appendChild(fullText); full.appendChild(go); }
+  };
   const now = el('div', 'now'); now.setAttribute('aria-live', 'polite'); box.appendChild(now);
   const show = () => {
     now.innerHTML = '';
@@ -592,12 +614,13 @@ function drawPanel(){
     now.appendChild(document.createTextNode(o.price)); now.appendChild(el('small', '', o.label + ', ' + o.say));
   };
   const btns = [];
-  let slider = null, wBox = null, hBox = null;
+  let slider = null, wBox = null, hBox = null, endBig = null;
   const finBtns = [];
   const place = typing => {
     if(!slider) return;
+    slider.max = PV.max; endBig.textContent = PV.max === BIG_MAX ? '10 feet' : PV.max + ' in';
     const [w, h] = realSize(p, PV.opt), L = Math.max(w, h);
-    slider.value = L; slider.style.setProperty('--at', (Math.min(1, Math.max(0, (L - BIG_MIN) / (BIG_MAX - BIG_MIN))) * 100) + '%');
+    slider.value = L; slider.style.setProperty('--at', (Math.min(1, Math.max(0, (L - BIG_MIN) / (PV.max - BIG_MIN))) * 100) + '%');
     slider.setAttribute('aria-valuetext', Math.round(w) + ' by ' + Math.round(h) + ' inches');
     if(typing !== wBox) wBox.value = Math.round(w);
     if(typing !== hBox) hBox.value = Math.round(h);
@@ -610,7 +633,7 @@ function drawPanel(){
       const l = el('label', '', name), n = el('input');
       n.type = 'number'; n.inputMode = 'numeric'; n.id = id; n.min = 1; n.max = BIG_MAX; l.htmlFor = id;
       // the other side follows, so the photo always keeps its shape
-      n.oninput = () => { const v = parseFloat(n.value); if(!(v > 0)) return; const L = toLong(v); if(L < 4) return; PV.opt = sized(p, Math.min(BIG_MAX, L), PV.opt.fin); press(); show(); place(n); hang(); };
+      n.oninput = () => { const v = parseFloat(n.value); if(!(v > 0)) return; const L = toLong(v); if(L < 4) return; setSize(p, L, PV.opt.fin); update(PV.want > PV.max ? null : n); };
       n.onfocus = () => n.select();
       n.onblur = () => place();
       n.onkeydown = e => { if(e.key === 'Enter') n.blur(); };
@@ -619,21 +642,21 @@ function drawPanel(){
     wBox = field('Width', 'bigW', v => q >= 1 ? v : v / q); wh.appendChild(el('i', '', '×')); hBox = field('Height', 'bigH', v => q >= 1 ? v * q : v);
     d.appendChild(wh);
     slider = el('input'); slider.type = 'range'; slider.className = 'rng'; slider.setAttribute('aria-label', 'Print size'); slider.id = 'bigRange'; slider.min = BIG_MIN; slider.max = BIG_MAX; slider.step = 1;
-    slider.oninput = () => { PV.opt = sized(p, +slider.value, PV.opt.fin); $id('pr').classList.add('drag'); press(); show(); place(); hang(); };
-    slider.onchange = () => $id('pr').classList.remove('drag');
-    const ends = el('div', 'ends'); ends.appendChild(el('span', '', 'Small')); ends.appendChild(el('span', '', '10 feet'));
+    slider.oninput = () => { setSize(p, +slider.value, PV.opt.fin); $id('pr').classList.add('drag'); update(); };
+    slider.onchange = () => { $id('pr').classList.remove('drag'); tell(); };
+    const ends = el('div', 'ends'); ends.appendChild(el('span', '', 'Small')); endBig = el('span'); ends.appendChild(endBig);
     d.appendChild(slider); d.appendChild(ends);
     const f = el('div', 'where fin'); f.setAttribute('role', 'group'); f.setAttribute('aria-label', 'Finish');
     Object.keys(FINISH).forEach(k => {
       const b = el('button', '', FINISH[k].name), c = el('small'); b.type = 'button'; b.appendChild(c);
-      b.onclick = () => { PV.opt = sized(p, PV.opt.long, k); press(); show(); place(); hang(); };
+      b.onclick = () => { setSize(p, PV.want, k); update(); };
       finBtns.push([b, k, c]); f.appendChild(b);
     });
     d.insertBefore(f, d.firstChild);
     const line = el('div', 'szs'); line.setAttribute('role', 'group'); line.setAttribute('aria-label', 'Popular sizes');
     sizesFor(p).forEach(o => {
       const b = el('button', '', o.label.replace(/\s*in$/, '')); b.type = 'button'; b.setAttribute('aria-label', o.label);
-      b.onclick = () => { PV.opt = sized(p, o.long, PV.opt.fin); $id('pr').classList.remove('drag'); press(); show(); place(); hang(); };
+      b.onclick = () => { $id('pr').classList.remove('drag'); setSize(p, o.long, PV.opt.fin); update(); };
       btns.push([b, o]); line.appendChild(b);
     });
     d.appendChild(line);
@@ -641,9 +664,10 @@ function drawPanel(){
   }
   const press = () => {
     btns.forEach(([b, o]) => b.setAttribute('aria-pressed', o.label === PV.opt.label));
-    finBtns.forEach(([b, k, c]) => { b.setAttribute('aria-pressed', PV.opt.fin === k); const t = sized(p, PV.opt.long, k).price; c.textContent = t === QUOTE ? 'Quote' : t; });
+    finBtns.forEach(([b, k, c]) => { b.setAttribute('aria-pressed', PV.opt.fin === k); const t = sized(p, Math.min(PV.want, roomMax(p, k)), k).price; c.textContent = t === QUOTE ? 'Quote' : t; });
   };
-  press(); show(); place();
+  const update = typing => { press(); show(); place(typing); tell(); hang(); };
+  press(); show(); place(); tell();
   const acts = el('div', 'acts');
   const a = el('button', 'b2', 'Order this print'); a.type = 'button'; a.onclick = () => { openChoice = PV.opt; orderThis(p); };
   const f = el('button', 'b2 line', 'View full screen'); f.type = 'button'; f.onclick = () => openLightbox(PHOTOS, PV.i, q => { openChoice = PV.opt; orderThis(q); });
@@ -692,8 +716,8 @@ function hang(){
   const o = PV.opt, [pw, ph] = realSize(p, o), [bw, bh] = o.fin === 'framed' ? frameSize(pw, ph) : [pw, ph];
   let R = ROOMS[PV.room], key = PV.room, note = R.note;
   if(R.photo){
-    if(bw * R.ppi <= R.wide && bh * R.ppi <= R.low - R.top) return hangInPhoto(room, R, W, H, bw, bh, o);
-    note = R.over || 'Too big for this wall. Here it is in the gallery.'; key = 'gallery'; R = ROOMS.gallery;
+    if(fitsRoom(R, bw, bh)) return hangInPhoto(room, R, W, H, bw, bh, o);
+    note = ROOMS.gallery.note; key = 'gallery'; R = ROOMS.gallery;
   }
   room.className = 'room ' + key; $id('scaleNote').textContent = note; $id('pr').style.left = '';
   const floorIn = 13, seen = Math.max(108, R.low + bh + 9);             // 9 ft of wall, or more for a giant
