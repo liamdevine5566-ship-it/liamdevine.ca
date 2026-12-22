@@ -120,12 +120,28 @@ body.locked{overflow:hidden}
 .floor{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#6f5a45,#4d3d2f)}
 .floor::before{content:'';position:absolute;left:0;right:0;top:0;transform:translateY(-100%);height:var(--skirt,8px);background:#e6e3dd;box-shadow:0 1px 0 rgba(0,0,0,.25)}
 .floor::after{content:'';position:absolute;inset:0;background:radial-gradient(50% 120% at 50% 0,rgba(255,238,210,.28),rgba(0,0,0,0))}
-.bench{position:absolute;left:50%;transform:translateX(-50%)}
-.bench svg{display:block;width:100%;height:100%;overflow:visible}
+.room.living{background:linear-gradient(180deg,#bfb3a1 0%,#d6cbba 55%,#c9bda9 100%)}
+.room.living::before{background:radial-gradient(34% 40% at 82% 46%,rgba(255,224,168,.6),rgba(255,224,168,0) 72%),radial-gradient(60% 60% at 44% 30%,rgba(255,250,238,.55),rgba(255,250,238,0) 72%),linear-gradient(90deg,rgba(50,38,24,.25),rgba(50,38,24,0) 24%)}
+.room.living .floor{background:linear-gradient(180deg,#8d6b49,#5f452d)}
+.room.cafe{background:linear-gradient(180deg,#28332c 0%,#3f4d43 45%,#35423a 100%)}
+.room.cafe::before{background:radial-gradient(46% 52% at 50% 36%,rgba(255,214,150,.42),rgba(255,214,150,0) 74%)}
+.room.cafe .floor{background:linear-gradient(180deg,#3b2f26,#1f1813)}
+.room.cafe .floor::before{background:#1f2822;box-shadow:none}
+.furn{position:absolute;left:50%;pointer-events:none}
+.furn svg{display:none;width:100%;height:100%;overflow:visible}
+.room.gallery .f-gallery,.room.living .f-living,.room.cafe .f-cafe{display:block}
+.pend{display:none;position:absolute;top:0;pointer-events:none}
+.room.cafe .pend{display:block}.pend svg{display:block;width:100%;height:100%;overflow:visible}
+.room.cafe .pr{box-shadow:0 2px 3px rgba(0,0,0,.5),0 16px 26px -6px rgba(0,0,0,.6),0 36px 50px -18px rgba(0,0,0,.55)}
+.where{display:flex;gap:0;border:1px solid #5a5751}
+.where button{flex:1;min-height:46px;padding:0 8px;border:0;border-left:1px solid #5a5751;background:transparent;color:var(--paper);font-family:var(--sans);font-size:16px;white-space:nowrap;cursor:pointer}
+.where button:first-child{border-left:0}
+.where button:hover{background:#1d1d20}
+.where button[aria-pressed=true]{background:var(--gold);color:var(--ink);font-weight:400}
 .pr{position:absolute;left:50%;transform:translate(-50%,0);transition:width .5s cubic-bezier(.3,.8,.3,1),height .5s cubic-bezier(.3,.8,.3,1),bottom .5s cubic-bezier(.3,.8,.3,1);box-shadow:0 2px 3px rgba(20,14,8,.35),0 14px 22px -6px rgba(20,14,8,.45),0 34px 50px -18px rgba(20,14,8,.4)}
 .pr img{display:block;width:100%;height:100%;object-fit:fill}
 .pr.paper{background:#fbfaf7;box-shadow:0 1px 2px rgba(20,14,8,.4),0 6px 12px -4px rgba(20,14,8,.35)}
-.scale{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:14px;color:rgba(255,248,236,.8)}
+.scale{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:2;white-space:nowrap;padding:2px 12px;font-size:14px;color:#fff8ec;background:rgba(20,15,10,.62)}
 .pv button.rnd{position:absolute;z-index:3;width:48px;height:48px;border:0;border-radius:50%;background:rgba(11,11,12,.62);color:#fff;font-size:20px;cursor:pointer;line-height:1}
 .pv button.rnd:hover{background:var(--ink)}
 .pv .pprev{left:16px;top:50%}.pv .pnext{right:16px;top:50%}
@@ -296,9 +312,42 @@ window.goatcounter = {path: function(){ return '/gallery/fine-art'; }};
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="See this print on a wall">
 <div class="room" id="room">
 <div class="floor" id="floor"></div>
-<div class="bench" id="bench" aria-hidden="true"><svg viewBox="0 0 600 170" preserveAspectRatio="none"><ellipse cx="300" cy="168" rx="310" ry="9" fill="#000" opacity=".28"/><path d="M52 62 L36 166 H48 L74 62Z M548 62 L564 166 H552 L526 62Z" fill="#2c2119"/><rect x="0" y="46" width="600" height="20" rx="3" fill="#3a2b20"/><rect x="6" y="6" width="588" height="42" rx="13" fill="#7d5636"/><rect x="6" y="6" width="588" height="15" rx="8" fill="#96683f"/><path d="M200 8V47M400 8V47" stroke="#5b3d26" stroke-width="2.5"/></svg></div>
+<div class="pend" id="pend1" aria-hidden="true"><svg viewBox="0 0 20 40" preserveAspectRatio="xMidYMax meet"><use href="#lamp"/></svg></div>
+<div class="pend" id="pend2" aria-hidden="true"><svg viewBox="0 0 20 40" preserveAspectRatio="xMidYMax meet"><use href="#lamp"/></svg></div>
+<div class="furn" id="furn" aria-hidden="true">
+<svg width="0" height="0" style="display:block;position:absolute"><defs>
+<radialGradient id="gl"><stop offset="0" stop-color="#ffdf9e" stop-opacity=".85"/><stop offset="1" stop-color="#ffdf9e" stop-opacity="0"/></radialGradient>
+<linearGradient id="sofaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#53616a"/><stop offset="1" stop-color="#3a464e"/></linearGradient>
+<linearGradient id="sofaS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#677780"/><stop offset="1" stop-color="#4a5860"/></linearGradient>
+<linearGradient id="lea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5693a"/><stop offset="1" stop-color="#744524"/></linearGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e3c1"/><stop offset="1" stop-color="#ffd993"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1a1a"/><stop offset=".35" stop-color="#474440"/><stop offset="1" stop-color="#121212"/></linearGradient>
+<g id="lamp"><circle cx="10" cy="38" r="24" fill="url(#gl)" opacity=".7"/><path d="M10 -200V27" stroke="#0e0e0e" stroke-width=".5"/><path d="M8.6 25.5h2.8l.6 2.6h-4z" fill="#b98a3e"/><path d="M2.4 37.6C2.4 31.4 5.6 28 10 28s7.6 3.4 7.6 9.6z" fill="url(#metal)"/><ellipse cx="10" cy="37.6" rx="7.6" ry="1.3" fill="#ffe7b4"/></g>
+<g id="cup"><ellipse cx="0" cy=".3" rx="2.9" ry=".6" fill="#cfc9bd"/><path d="M-1.8-2.9h3.6c0 2-.6 3-1.1 3h-1.4c-.5 0-1.1-1-1.1-3z" fill="#f4efe5"/><path d="M1.7-2.4c1.3-.1 1.3 1.5-.2 1.6" fill="none" stroke="#f4efe5" stroke-width=".4"/><ellipse cx="0" cy="-2.9" rx="1.8" ry=".35" fill="#5a3620"/></g>
+<g id="table"><ellipse cx="0" cy="8.6" rx="11" ry="1.6" fill="#000" opacity=".4"/><rect x="-.9" y="-20.5" width="1.8" height="28" fill="url(#metal)"/><path d="M-7.5 8.4c1-1.7 4-2.3 7.5-2.3s6.500 .6 7.500 2.300z" fill="#161616"/><ellipse cx="0" cy="-20.3" rx="12" ry="1.900" fill="#8c8a84"/><ellipse cx="0" cy="-21" rx="12" ry="1.900" fill="#ece9e2"/></g>
+</defs></svg>
+<svg class="f-gallery" viewBox="-80 -110 160 125"><ellipse cx="0" cy="4.900" rx="31" ry="1" fill="#000" opacity=".28"/><path d="M-24.800-5.800-26.400 4.600h1.200l2.600-10.400zM24.800-5.800 26.400 4.600h-1.200l-2.600-10.400z" fill="#2c2119"/><rect x="-30" y="-7.400" width="60" height="2" rx=".3" fill="#3a2b20"/><rect x="-29.400" y="-11.400" width="58.800" height="4.200" rx="1.300" fill="#7d5636"/><rect x="-29.400" y="-11.400" width="58.800" height="1.500" rx=".8" fill="#96683f"/><path d="M-10-11.200v3.900M10-11.200v3.900" stroke="#5b3d26" stroke-width=".25"/></svg>
+<svg class="f-living" viewBox="-80 -110 160 125">
+<path d="M-60 11 -50 3.500H50L60 11z" fill="#d9cdb8"/><path d="M-56.500 10 -48 4.300H48L56.500 10z" fill="none" stroke="#a8937a" stroke-width=".5"/>
+<g><circle cx="57" cy="-52" r="34" fill="url(#gl)" opacity=".8"/><ellipse cx="57" cy="4" rx="7" ry="1" fill="#2a211a"/><path d="M57-44V3.600" stroke="#2a211a" stroke-width=".9"/><path d="M50.500-60h13l3.500 15h-20z" fill="url(#shade)"/></g>
+<g><ellipse cx="-58" cy="5" rx="8" ry="1.200" fill="#000" opacity=".25"/><g fill="#3f5a3f"><path d="M-58-9C-61-22-70-30-76-33c0 9 7 20 18 24z"/><path d="M-58-9c-1-16-6-30-11-38-4 11 0 28 11 38z" fill="#4c6b4a"/><path d="M-58-9c-3-18 0-36 4-45 7 12 6 32-4 45z"/><path d="M-58-9c2-15 9-27 15-32 1 12-4 26-15 32z" fill="#567852"/><path d="M-58-9c4-9 11-15 18-16-2 9-9 16-18 16z" fill="#35503a"/></g><path d="M-65-11h14l-2 15.500h-10z" fill="#ece6da"/><path d="M-65-11h14l-.4 3h-13.200z" fill="#d5ccbc"/></g>
+<ellipse cx="0" cy="5.400" rx="45" ry="1.500" fill="#000" opacity=".3"/>
+<path d="M-37 1l-1 4h1.600l1.400-4zM37 1l1 4h-1.600l-1.400-4z" fill="#3a281a"/>
+<rect x="-39" y="-30" width="78" height="26" rx="4.500" fill="url(#sofaB)"/><path d="M0-29.500V-14" stroke="#2f3a41" stroke-width=".4"/>
+<rect x="-35" y="-15" width="34.700" height="9" rx="2.200" fill="url(#sofaS)"/><rect x=".3" y="-15" width="34.700" height="9" rx="2.200" fill="url(#sofaS)"/>
+<rect x="-40" y="-6.500" width="80" height="8" rx="1.600" fill="#3a464e"/>
+<rect x="-42" y="-21.500" width="8.500" height="23" rx="3.200" fill="url(#sofaS)"/><rect x="33.500" y="-21.500" width="8.500" height="23" rx="3.200" fill="url(#sofaS)"/>
+<rect x="-32" y="-27" width="14" height="13" rx="2.400" fill="#d8a24a" transform="rotate(-9 -25 -20)"/><rect x="18" y="-27" width="14" height="13" rx="2.400" fill="#e6dccb" transform="rotate(8 25 -20)"/>
+</svg>
+<svg class="f-cafe" viewBox="-80 -110 160 125">
+<rect x="-400" y="-37" width="800" height="1.600" fill="#8a5a33"/><rect x="-400" y="-35.400" width="800" height="36" fill="#27312b"/>
+<ellipse cx="0" cy="3.500" rx="400" ry="1.500" fill="#000" opacity=".4"/>
+<g id="banq"><rect x="-240" y="-31" width="480" height="19" rx="2" fill="url(#lea)"/><path d="M-210-31v18M-190-31v18M-170-31v18M-150-31v18M-130-31v18M-110-31v18M-90-31v18M-70-31v18M-50-31v18M-30-31v18M-10-31v18M10-31v18M30-31v18M50-31v18M70-31v18M90-31v18M110-31v18M130-31v18M150-31v18M170-31v18M190-31v18M210-31v18" stroke="#5c3519" stroke-width=".5"/><rect x="-240" y="-31" width="480" height="1.600" rx=".8" fill="#c08350"/><rect x="-240" y="-14" width="480" height="6" rx="1.800" fill="#a96d3d"/><rect x="-240" y="-14" width="480" height="1.400" rx=".7" fill="#c98f5b"/><rect x="-240" y="-8.500" width="480" height="11.500" fill="#1b1512"/></g>
+<use href="#table" x="-30" y="0"/><use href="#table" x="30" y="0"/><use href="#cup" x="-34" y="-21.500"/><use href="#cup" x="-26" y="-20.800"/><use href="#cup" x="31" y="-21.200"/>
+</svg>
+</div>
 <div class="pr" id="pr"><img id="prImg" alt=""/></div>
-<div class="scale">Shown to scale. The bench is 5 feet wide.</div>
+<div class="scale" id="scaleNote"></div>
 <button class="rnd pclose" onclick="closePrint()" aria-label="Close">×</button>
 <button class="rnd pprev" onclick="stepPrint(-1)" aria-label="Previous photograph">❮</button>
 <button class="rnd pnext" onclick="stepPrint(1)" aria-label="Next photograph">❯</button>
@@ -462,7 +511,13 @@ let rz = 0;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if(PHOTOS.length && $id('wall').clientWidth !== drawnW && lb.style.display !== 'flex') renderWall(); if(PV.on) hang(); }, 120); });
 
 // ---- on the wall ----
-const PV = {on: false, i: 0, opt: null};
+const PV = {on: false, i: 0, opt: null, room: 'gallery'};
+// Three rooms, all drawn in real inches. low = the lowest a print can hang there.
+const ROOMS = {
+  gallery: {name: 'Gallery', low: 24, note: 'Shown to scale. The bench is 5 feet wide.'},
+  living: {name: 'Living room', low: 39, note: 'Shown to scale. The sofa is 7 feet wide.'},
+  cafe: {name: 'Coffee shop', low: 42, note: 'Shown to scale. The tables are 2 feet wide.'}
+};
 let openChoice = null;
 const SIZE_RE = /(\d+(?:\.\d+)?)\s*[×xX]\s*(\d+(?:\.\d+)?)/;
 // Sizes come from the price list. A numbered edition only offers its own size.
@@ -511,6 +566,13 @@ function stepPrint(d){ openPrint((PV.i + d + PHOTOS.length) % PHOTOS.length); $i
 function drawPanel(opts){
   const p = PHOTOS[PV.i], box = $id('panel'); box.innerHTML = '';
   if(p.title || (CFG.hero && CFG.hero.id === p.public_id && CFG.hero.title)) box.appendChild(el('h2', '', p.title || CFG.hero.title));
+  const wh0 = el('div', 'where'); wh0.setAttribute('role', 'group'); wh0.setAttribute('aria-label', 'Room');
+  Object.keys(ROOMS).forEach(key => {
+    const b = el('button', '', ROOMS[key].name); b.type = 'button'; b.setAttribute('aria-pressed', PV.room === key);
+    b.onclick = () => { PV.room = key; [...wh0.children].forEach(x => x.setAttribute('aria-pressed', x === b)); hang(); };
+    wh0.appendChild(b);
+  });
+  box.appendChild(wh0);
   const now = el('div', 'now'); now.setAttribute('aria-live', 'polite'); box.appendChild(now);
   const show = () => {
     now.innerHTML = '';
@@ -572,13 +634,18 @@ function hang(){
   const room = $id('room'), W = room.clientWidth, H = room.clientHeight, p = PHOTOS[PV.i];
   if(!W || !H) return;
   const o = PV.opt || {a: 24, b: 36, paper: false}, [bw, bh] = realSize(p, o);
-  const floorIn = 13, seen = Math.max(108, 24 + bh + 9);             // 9 ft of wall, or more for a giant
+  const R = ROOMS[PV.room];
+  room.className = 'room ' + PV.room; $id('scaleNote').textContent = R.note;
+  const floorIn = 13, seen = Math.max(108, R.low + bh + 9);             // 9 ft of wall, or more for a giant
   const k = Math.min(H / (seen + floorIn), W / Math.max(84, bw + 16)); // pixels per inch: the room steps back as prints grow
   const fl = floorIn * k;
   $id('floor').style.height = fl + 'px'; $id('floor').style.setProperty('--skirt', 4 * k + 'px');
-  const be = $id('bench'); be.style.width = 60 * k + 'px'; be.style.height = 17 * k + 'px'; be.style.bottom = fl - 5 * k + 'px';
+  // the furniture drawing is 160 x 125 inches, with the floor line 15 inches up from its bottom edge
+  const fu = $id('furn'); fu.style.width = 160 * k + 'px'; fu.style.height = 125 * k + 'px'; fu.style.marginLeft = -80 * k + 'px'; fu.style.bottom = fl - 15 * k + 'px';
+  const side = Math.max(36, bw / 2 + 13), drop = Math.max(16, seen - 92);   // cafe lamps hang either side of the print
+  [['pend1', -1], ['pend2', 1]].forEach(([id, s]) => { const e = $id(id); e.style.width = 20 * k + 'px'; e.style.height = 40 * k + 'px'; e.style.left = W / 2 + (s * side - 10) * k + 'px'; e.style.top = H - fl - (seen - drop) * k - 38 * k + 'px'; });
   const pr = $id('pr'), m = o.paper ? 1 : 0;                         // paper prints show a 1 inch border
-  const centre = Math.max(62, 24 + bh / 2);                          // hung at eye level, clear of the bench
+  const centre = Math.max(62, R.low + bh / 2);                       // hung at eye level, clear of the furniture
   pr.classList.toggle('paper', !!o.paper);
   pr.style.padding = m * k + 'px';
   pr.style.width = bw * k + 'px'; pr.style.height = bh * k + 'px';
