@@ -275,6 +275,7 @@ a.text-btn{text-decoration:none;width:fit-content;color:var(--good);border-color
 .num-row .num{flex:1;text-align:center;font-family:'JetBrains Mono',monospace;font-size:.9rem;color:var(--text)}
 
 /* ===== Fine Art page tab ===== */
+@supports (overflow:clip){body{overflow-x:clip}}   /* lets the save bar stick to the top while scrolling */
 .tab{padding-left:4px;padding-right:4px;white-space:nowrap}
 .fa-banner{font-size:.84rem;line-height:1.5;color:var(--text-dim);border:1px solid var(--hairline);border-left:3px solid #D9A441;border-radius:4px;background:var(--panel);padding:10px 12px;margin-bottom:12px}
 .fa-banner b{color:var(--text);font-weight:500}
@@ -285,15 +286,18 @@ a.text-btn{text-decoration:none;width:fit-content;color:var(--good);border-color
 .fa-card-b span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #faList .name-it{color:var(--tungsten);border-color:rgba(232,135,58,.55)}
 .fa-go{color:var(--tungsten);font-size:1.4rem}
-#faStatus{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:30}
+.fa-top{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:30}
+#faStatus{margin-bottom:12px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#faStatus.busy{background:#22221f}
 #faStatus.ok{background:#1d2a20}#faStatus.err{background:#321c1a}
 #faList .mng-row.off img,#faList .mng-row.off .mng-body > *:not(.mng-actions){opacity:.4}
 #faList .mng-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-family:'Space Grotesk';font-size:.92rem}
 #faList .mng-name.none{color:var(--text-dim)}
 #faList .fa-sub{font-size:.74rem;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #faList .mng-body{gap:5px}
-.fa-savebar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:8px;margin-top:12px;padding:8px;background:#22221f;border:1px solid var(--hairline);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.fa-savebar{display:flex;gap:8px;margin-bottom:12px;padding:8px;background:#22221f;border:1px solid var(--hairline);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 .fa-savebar .mng-btn{flex:1;padding:13px 8px;font-size:.88rem}
+.fa-savebar .save-order{flex:2;background:var(--good);border-color:var(--good);color:#101410;font-weight:600}
 #faPickOverlay{z-index:55}
 .hero-pick.added{border-color:var(--good);box-shadow:inset 0 0 0 2px var(--good)}
 .hero-pick.added::after{content:'ON PAGE';position:absolute;left:5px;bottom:5px;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:2px 6px;border-radius:999px;background:var(--good);color:#101410}
@@ -385,8 +389,15 @@ Tap the gear &#9881; and enter your API key &amp; secret (they're in your Notes 
 </div><!-- /manageView -->
 
 <div id="fineartView" style="display:none">
-<div class="fa-banner">This tab controls your <b>Fine Art page</b>. Your other galleries aren't touched. <a href="fineart.html" target="_blank" rel="noopener" style="color:var(--tungsten)">Open the page</a></div>
+<!-- stays at the top of the screen while scrolling -->
+<div class="fa-top">
+<div class="fa-savebar" id="faSaveBar" style="display:none">
+<button class="mng-btn" onclick="faCancel()">Cancel</button>
+<button class="mng-btn save-order" id="faSaveBtn" onclick="faSave()">Save fine art page</button>
+</div>
 <div class="status" id="faStatus"></div>
+</div>
+<div class="fa-banner">This tab controls your <b>Fine Art page</b>. Your other galleries aren't touched. <a href="fineart.html" target="_blank" rel="noopener" style="color:var(--tungsten)">Open the page</a></div>
 <div class="keys-note" id="faKeysNote" style="display:none">Saving is locked on this device. Tap the gear &#9881; and enter your API key &amp; secret.</div>
 <div class="fa-cards">
 <button class="fa-card" onclick="faOpenHero()"><img id="faHeroThumb" alt="" hidden/><span class="fa-card-b"><span class="hero-card-label">Opening print</span><span id="faHeroName">&hellip;</span></span><span class="fa-go">&#8250;</span></button>
@@ -395,10 +406,6 @@ Tap the gear &#9881; and enter your API key &amp; secret (they're in your Notes 
 </div>
 <div class="section-label"><span>Photos <span class="mono" id="faCount"></span></span><span><span class="names-toggle mono" style="color:var(--tungsten)" onclick="faOpenPicker('add')">+ add</span> &nbsp; <span class="names-toggle mono" style="color:var(--tungsten);white-space:nowrap" onclick="faRefresh()">&#8635; refresh</span></span></div>
 <div class="mng-list" id="faList"><div class="mng-empty">loading&hellip;</div></div>
-<div class="fa-savebar" id="faSaveBar" style="display:none">
-<button class="mng-btn" onclick="faCancel()">Cancel</button>
-<button class="mng-btn save-order" id="faSaveBtn" onclick="faSave()">Save fine art page</button>
-</div>
 </div><!-- /fineartView -->
 </div>
 
@@ -2648,7 +2655,7 @@ const faFolder = id => String(id).split('/').slice(-2)[0];
 const faById = id => (resCache[faFolder(id)] || []).find(r => r.public_id === id);
 const faEl = id => document.getElementById(id);
 function faClose(id){ faEl(id).classList.remove('show'); }
-function faStatus(kind, msg){ const e = faEl('faStatus'); e.className = kind ? 'status show ' + kind : 'status'; e.textContent = msg || ''; }
+function faStatus(kind, msg){ const e = faEl('faStatus'); e.className = kind ? 'status show ' + kind : 'status'; e.textContent = msg || ''; clearTimeout(faStatus.t); if(kind === 'ok') faStatus.t = setTimeout(() => faStatus(), 6000); }
 
 // Reads what's saved. Only a certain "nothing saved yet" gives the starting
 // set-up; a bad connection throws, so a save can never wipe real settings.
