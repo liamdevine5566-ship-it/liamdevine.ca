@@ -1,0 +1,837 @@
+<!-- site build: Fine Art gallery v3 (Dec 2026) — liamdevine.ca/fineart.html, controlled from the Fine Art tab in the upload app -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#0B0B0C"/>
+<title>Fine Art Prints | Liam Devine | London, Ontario</title>
+<meta name="description" content="Fine art photography by Liam Devine, London, Ontario. Signed archival prints on paper and canvas. See any photograph on a wall, to scale, before you order."/>
+<meta name="author" content="Liam Devine"/>
+<link rel="canonical" href="https://liamdevine.ca/fineart.html"/>
+<meta property="og:site_name" content="Liam Devine"/>
+<meta property="og:title" content="Fine Art Prints by Liam Devine"/>
+<meta property="og:description" content="Signed archival prints, made to order. London, Ontario."/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://liamdevine.ca/fineart.html"/>
+<meta property="og:image" content="https://res.cloudinary.com/dywzapiql/image/upload/f_jpg,q_auto,c_fill,g_auto,w_1200,h_630/v1783265493/portfolio/fine-art/01-owl1.jpg"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link href="images/favicon.png" rel="icon"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0B0B0C;        /* page ground */
+  --ink-2:#141416;      /* raised band */
+  --line:#26262A;
+  --line-2:#2E2E33;
+  --paper:#F2EEE6;      /* main text / bright */
+  --muted:#A8A39A;
+  --soft:#C9C4BA;
+  --gold:#D9A441;       /* accent */
+  --wall:#DCDCDA;       /* fine art gallery wall */
+  --wall-ink:#1A1918;
+  --wall-gold:#6E4C10;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'Jost','Helvetica Neue',Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0;overflow-x:hidden;background:var(--ink);color:var(--paper);font-family:var(--sans);font-weight:300;font-size:17px;line-height:1.6}
+img{max-width:100%}
+a{color:var(--paper)}
+a:hover{color:var(--gold)}
+[hidden]{display:none!important}
+.wrap{max-width:1360px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+.disp{font-family:var(--serif);font-weight:400}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 28px;text-decoration:none;font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:500;background:var(--paper);color:var(--ink);border:1px solid var(--paper);cursor:pointer;font-family:var(--sans);transition:background .3s,color .3s}
+.btn:hover{background:transparent;color:var(--paper)}
+.btn.ghost{background:transparent;color:var(--paper);border-color:rgba(242,238,230,.55);font-weight:400}
+.btn.ghost:hover{background:var(--paper);color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,figure:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.fa-wrap{max-width:1720px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px),2.6vw)}
+[id]{scroll-margin-top:24px}
+.quiet{color:var(--muted)}
+
+/* ---- header sits over the opening ---- */
+.fh{position:absolute;top:0;left:0;right:0;z-index:5}
+.fh .fa-wrap{display:flex;align-items:center;gap:44px;padding-block:calc(20px + env(safe-area-inset-top,0px)) 20px}
+.fh nav{display:flex;gap:28px;font-size:16px}
+.fh nav a{text-decoration:none;min-height:44px;display:flex;align-items:center}
+.fh b{font-family:var(--serif);font-weight:400;font-size:23px;letter-spacing:.04em}
+.fh .home{text-decoration:none}
+
+/* ---- opening print: flush to the edge, whole, with the title crossing onto it ---- */
+.open{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;background:var(--ink)}
+.open-img{position:absolute;top:0;right:0;bottom:0;margin:0;cursor:pointer;height:100%;width:min(62vw,calc(100svh * var(--ar,.8)));display:flex;align-items:center;justify-content:flex-end}
+.open-img img{width:100%;height:auto;max-height:100%;object-fit:contain;object-position:100% 50%;display:block}
+.open-t{position:absolute;left:0;right:0;bottom:max(56px,8vh);z-index:3;pointer-events:none}
+.open-t h2{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(84px,14.5vw,250px);line-height:.86;letter-spacing:-.025em;color:var(--paper);max-width:70vw;text-shadow:0 0 50px rgba(0,0,0,.4)}
+.open.long .open-t h2{font-size:clamp(60px,8.6vw,150px)}
+@media(max-width:1250px){.fh nav .hm{display:none}}
+.open-info{display:flex;align-items:flex-end;gap:44px;margin-top:34px;max-width:46vw;pointer-events:auto}
+.open-info p{margin:0;white-space:pre-line;color:var(--soft);font-size:18px}
+.open-info .lp{font-family:var(--serif);font-size:38px;line-height:1.05;color:var(--paper);white-space:nowrap}
+.open-acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;pointer-events:auto}
+.b2{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;font-family:var(--sans);font-size:17px;font-weight:400;border:1px solid var(--paper);background:var(--paper);color:var(--ink);cursor:pointer;text-decoration:none;transition:background .25s,color .25s}
+.b2:hover{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.b2.line{background:transparent;color:var(--paper);border-color:rgba(242,238,230,.5)}
+.b2.line:hover{background:var(--paper);color:var(--ink)}
+@media(max-width:900px){
+  .fh{position:relative}.fh .fa-wrap{justify-content:space-between;gap:16px;padding-block:calc(10px + env(safe-area-inset-top,0px)) 10px}.fh b{font-size:21px}.fh nav{gap:18px}
+  .open{height:auto;min-height:0;padding-bottom:44px}
+  .open-img{position:relative;width:100%;height:auto}
+  .open-img img{max-height:none}
+  .open-t{position:relative;bottom:auto;margin-top:-.42em;font-size:clamp(76px,23vw,130px)}
+  .open-t h2,.open.long .open-t h2{font-size:1em;max-width:none}
+  .open.long .open-t{font-size:clamp(48px,14vw,90px)}
+  .open-info{max-width:none;justify-content:space-between;gap:20px;margin-top:22px}
+  .open-info p{font-size:16px}.open-info .lp{font-size:30px}
+  .open-acts{font-size:17px}.open-acts .b2{flex:1;padding:0 12px}
+}
+
+/* ---- the collection: rows line up edge to edge, nothing cropped ---- */
+.coll-h{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px 60px;align-items:end;padding-block:120px 44px}
+.coll-h h1{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.4vw,88px);line-height:1}
+.coll-h p{margin:0;color:var(--soft);font-size:18px}
+.rows{display:flex;flex-direction:column;gap:44px}
+.rw{display:flex;gap:var(--g,16px)}
+.pc{margin:0;cursor:pointer;min-width:0;flex:none}
+.pc .im{overflow:hidden;background:#141416}
+.pc img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .7s,transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.pc img.loading{opacity:0}
+@media(hover:hover){.pc:hover img{transform:scale(1.025)}.pc:hover .pt{color:var(--gold)}}
+.pc figcaption{display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;padding-top:12px;font-size:16px;color:var(--muted)}
+.pc .im{position:relative}
+.pc .on{position:absolute;left:0;right:0;bottom:0;padding:54px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.62));font-family:var(--serif);font-size:26px;line-height:1.15;color:#fff;pointer-events:none}
+.pc .pt{font-family:var(--serif);font-size:20px;line-height:1.25;color:var(--paper);transition:color .25s}
+@media(max-width:900px){.coll-h{grid-template-columns:minmax(0,1fr);padding-block:56px 28px;gap:14px}.coll-h p{font-size:17px}.rows{gap:20px}.pc figcaption{padding-top:7px;font-size:14px}.pc .pt{font-size:16px}.pc .on{font-size:18px;padding:36px 10px 9px}}
+
+/* ---- on the wall: true-to-scale room ---- */
+.pv{position:fixed;inset:0;z-index:900;display:none;background:var(--ink)}
+.pv.show{display:grid;grid-template-columns:minmax(0,1fr) 400px}
+body.locked{overflow:hidden}
+.room{position:relative;overflow:hidden;background:linear-gradient(180deg,#c9c6c0 0%,#d8d5cf 60%,#cfcbc4 100%)}
+.room::before{content:'';position:absolute;inset:0;background:radial-gradient(60% 62% at 50% 34%,rgba(255,251,240,.75),rgba(255,251,240,0) 70%),linear-gradient(90deg,rgba(40,34,26,.22),rgba(40,34,26,0) 22%,rgba(40,34,26,0) 78%,rgba(40,34,26,.22))}
+.floor{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#6f5a45,#4d3d2f)}
+.floor::before{content:'';position:absolute;left:0;right:0;top:0;transform:translateY(-100%);height:var(--skirt,8px);background:#e6e3dd;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.floor::after{content:'';position:absolute;inset:0;background:radial-gradient(50% 120% at 50% 0,rgba(255,238,210,.28),rgba(0,0,0,0))}
+.bench{position:absolute;left:50%;transform:translateX(-50%)}
+.bench svg{display:block;width:100%;height:100%;overflow:visible}
+.pr{position:absolute;left:50%;transform:translate(-50%,0);transition:width .5s cubic-bezier(.3,.8,.3,1),height .5s cubic-bezier(.3,.8,.3,1),bottom .5s cubic-bezier(.3,.8,.3,1);box-shadow:0 2px 3px rgba(20,14,8,.35),0 14px 22px -6px rgba(20,14,8,.45),0 34px 50px -18px rgba(20,14,8,.4)}
+.pr img{display:block;width:100%;height:100%;object-fit:fill}
+.pr.paper{background:#fbfaf7;box-shadow:0 1px 2px rgba(20,14,8,.4),0 6px 12px -4px rgba(20,14,8,.35)}
+.scale{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:14px;color:rgba(255,248,236,.8)}
+.pv button.rnd{position:absolute;z-index:3;width:48px;height:48px;border:0;border-radius:50%;background:rgba(11,11,12,.62);color:#fff;font-size:20px;cursor:pointer;line-height:1}
+.pv button.rnd:hover{background:var(--ink)}
+.pv .pprev{left:16px;top:50%}.pv .pnext{right:16px;top:50%}
+.pv .pclose{left:16px;top:max(16px,env(safe-area-inset-top,0px));font-size:26px}
+.panel{overflow-y:auto;padding:40px 34px calc(30px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:22px}
+.panel h2{margin:0;font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.05;overflow-wrap:anywhere}
+.panel .now{font-family:var(--serif);font-size:34px;line-height:1.1}
+.panel .now small{display:block;font-family:var(--sans);font-size:16px;color:var(--muted);margin-top:4px}
+.grp{border:0;margin:0;padding:0}
+.grp legend{padding:0;margin-bottom:10px;color:var(--soft)}
+.szs{display:flex;flex-wrap:wrap;gap:8px}
+.szs button{min-height:44px;padding:0 13px;background:transparent;border:1px solid #45433f;color:var(--paper);font-family:var(--sans);font-size:16px;cursor:pointer}
+.szs button:hover{border-color:var(--paper)}
+.szs button[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.panel .acts{display:flex;flex-direction:column;gap:10px}
+.panel .fineprint{margin:0;font-size:15px;color:var(--muted)}
+@media(max-width:900px){
+  .pv.show{grid-template-columns:minmax(0,1fr);grid-template-rows:47vh minmax(0,1fr);grid-template-rows:47svh minmax(0,1fr)}
+  .panel{padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));gap:16px}
+  .panel h2{font-size:30px}.panel .now{font-size:28px}
+  .szs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}.szs::-webkit-scrollbar{display:none}.szs button{flex:none}
+  .panel .acts{flex-direction:row;position:sticky;bottom:0;background:var(--ink);padding-top:8px}.panel .acts .b2{flex:1;padding:0 10px}
+}
+
+/* ---- sizes and prices ---- */
+.sizes{padding-block:130px 40px}
+.sizes h2,.contact-h{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(40px,4.6vw,72px);line-height:1.02}
+.pp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:60px;margin-top:44px}
+.pp h3{margin:0;font-family:var(--serif);font-weight:400;font-size:28px}
+.pp .sub{margin:2px 0 14px;color:var(--muted)}
+.pp ul{list-style:none;margin:0;padding:0}
+.pp li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:11px 0;border-top:1px solid var(--line-2)}
+.pp li b{font-family:var(--serif);font-weight:400;font-size:20px;white-space:nowrap}
+.sizes .notes{margin:30px 0 0;color:var(--muted);max-width:640px}
+@media(max-width:900px){.sizes{padding-block:80px 20px}.pp-grid{grid-template-columns:minmax(0,1fr);gap:44px;margin-top:30px}}
+
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px;align-items:center}
+.band.raised{background:var(--ink-2)}
+.contact-lines{display:flex;flex-direction:column;gap:6px;font-size:18px;margin-top:8px}
+.contact-lines a{text-decoration:none}
+.contact-lines .ig{color:var(--gold)}
+form label{display:flex;flex-direction:column;gap:6px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+form input,form textarea{background:transparent;border:0;border-bottom:1px solid #4A4844;color:var(--paper);padding:10px 0;font:inherit;font-size:17px;letter-spacing:0;text-transform:none;border-radius:0}
+form textarea{min-height:180px;resize:vertical}
+#contactForm{display:flex;flex-direction:column;gap:18px;transition:opacity .35s ease}
+#contactForm.leaving{opacity:0}
+#contactSend{align-self:flex-start;background:var(--gold);color:var(--ink);border:0;min-height:52px;padding:0 40px;font-family:var(--sans);font-size:13px;letter-spacing:.22em;text-transform:uppercase;font-weight:500;cursor:pointer}
+#contactSend:disabled{opacity:.6;cursor:default}
+.form-error{color:#E07A6A;font-size:.95rem;margin:0;min-height:0}
+.form-error a{color:#E07A6A}
+.form-done{align-self:center;border:1px solid var(--line-2);padding:40px 32px;animation:formDoneIn .7s ease both}
+@keyframes formDoneIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.form-done h3{font-family:var(--serif);font-weight:400;font-style:italic;font-size:2rem;margin:0 0 14px}
+.form-done p{margin:0 0 10px;color:var(--soft)}
+.form-done .sig{font-family:var(--serif);font-style:italic;margin-top:16px}
+.band{padding-block:110px}.band.raised{margin-top:90px}
+form label{letter-spacing:0;text-transform:none;font-size:16px}
+#contactSend{letter-spacing:0;text-transform:none;font-size:17px}
+@media(max-width:900px){.band{padding-block:64px}.two{grid-template-columns:minmax(0,1fr);gap:36px}}
+.chosen{display:flex;align-items:center;gap:16px}
+.chosen img{width:92px;height:92px;object-fit:contain;background:#0b0b0c}
+.chosen span{display:block;color:var(--soft)}
+.linkbtn{background:none;border:0;padding:0;min-height:44px;color:var(--gold);font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+/* ---- lightbox (pinch, swipe, double-tap — same as before) ---- */
+.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);justify-content:center;align-items:center;z-index:9999;touch-action:none}
+.lightbox img{max-width:95vw;max-height:88vh;width:auto!important;height:auto!important;object-fit:contain}
+.lb-close{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(18px,env(safe-area-inset-right,0px));color:#fff;font-size:42px;cursor:pointer;z-index:2;background:none;border:0;line-height:1;width:48px;height:48px}
+.nav-arrow{position:absolute;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.55);font-size:38px;cursor:pointer;user-select:none;padding:20px;text-shadow:0 2px 8px rgba(0,0,0,.5);background:none;border:0}
+.nav-arrow:active{color:rgba(255,255,255,.9)}
+.lb-prev{left:6px}.lb-next{right:6px}
+.lb-cap{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom,0px));text-align:center;pointer-events:none;padding:0 90px}
+.lb-cap .ct{font-family:var(--serif);font-size:20px}
+.lb-cap .cb{font-size:14px;color:#CFCAC0}
+.lightbox-watermark{position:absolute;bottom:max(22px,env(safe-area-inset-bottom,0px));right:26px;font-size:.8rem;letter-spacing:.03em;color:rgba(255,255,255,.6);pointer-events:none;user-select:none}
+.lb-order{display:none;position:absolute;bottom:max(18px,env(safe-area-inset-bottom,0px));left:22px;font-family:var(--sans);font-size:16px;color:#fff;border:1px solid rgba(255,255,255,.65);padding:11px 18px;cursor:pointer;z-index:2;background:rgba(0,0,0,.4);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@media(max-width:800px){.nav-arrow{font-size:30px;padding:16px}.lb-prev{left:2px}.lb-next{right:2px}.lb-cap{padding:0 20px;bottom:70px}.lightbox-watermark{display:none}}
+
+#backToTop{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));width:46px;height:46px;border:1px solid var(--line-2);border-radius:999px;cursor:pointer;background:rgba(11,11,12,.8);color:var(--paper);font-size:18px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:25}
+#backToTop.show{opacity:1;pointer-events:auto}
+footer.foot{border-top:1px solid var(--line)}
+/* ===== v7: full-screen viewer, portrait and landscape ===== */
+.lightbox img{max-width:100vw;max-height:88vh;max-height:88dvh}
+.lightbox.bare .nav-arrow,.lightbox.bare .lb-cap,.lightbox.bare .lb-order,.lightbox.bare .lightbox-watermark{opacity:0;pointer-events:none}
+.nav-arrow,.lb-cap,.lb-order,.lightbox-watermark{transition:opacity .25s}
+@media(orientation:landscape) and (max-height:500px){
+  .lightbox img{max-width:100vw;max-height:100vh;max-height:100dvh}
+  .lb-cap,.lightbox-watermark{display:none}
+  .lb-close{top:6px;right:max(10px,env(safe-area-inset-right,0px));background:rgba(0,0,0,.45);border-radius:999px}
+  .nav-arrow{padding:10px;font-size:26px}
+  .lb-prev{left:max(4px,env(safe-area-inset-left,0px))}.lb-next{right:max(4px,env(safe-area-inset-right,0px))}
+  .lb-order{bottom:10px;left:max(12px,env(safe-area-inset-left,0px))}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>
+window.goatcounter = {path: function(){ return '/gallery/fine-art'; }};
+</script>
+</head>
+<body>
+<header class="fh"><div class="fa-wrap">
+<a class="home" href="./"><b>Liam Devine</b></a>
+<nav aria-label="Main"><a href="./">Home</a><a href="#prints">Prints</a><a class="hm" href="#sizes">Sizes and prices</a><a href="#contact">Contact</a></nav>
+</div></header>
+
+<main>
+<section class="open" id="lead" aria-label="Featured print" hidden></section>
+<section class="fa-wrap" id="prints">
+<div class="coll-h"><h1>Fine art prints</h1><p id="gIntro"></p></div>
+<div class="rows" id="wall"><p class="quiet">Loading photos…</p></div>
+<noscript><p>The photographs need JavaScript turned on to show here.</p></noscript>
+</section>
+<section class="sizes fa-wrap" id="sizes">
+<h2>Sizes and prices</h2>
+<div class="pp-grid" id="ppGrid"></div>
+<p class="notes">Signed archival pigment prints, made to order. Prices are per print in Canadian dollars, plus tax and shipping. Framing is quoted on request. Some photographs suit some sizes better than others, so ask and I’ll tell you honestly.</p>
+</section>
+</main>
+
+<section class="band raised" id="contact">
+<div class="fa-wrap two" style="align-items:start">
+<div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+<h2 class="contact-h">Order a print, or just ask</h2>
+<p style="margin:0;color:var(--soft);max-width:440px">Tell me which photograph you like and where it’s going. I’ll help with size and finish, and confirm the price before anything is printed.</p>
+<div class="contact-lines">
+<a href="tel:+16475299924">647-529-9924</a>
+<a href="mailto:liamdevinephotography@gmail.com" style="overflow-wrap:anywhere">liamdevinephotography@gmail.com</a>
+</div>
+</div>
+<div>
+<form id="contactForm" action="https://api.web3forms.com/submit" method="POST">
+<input name="access_key" type="hidden" value="fadba13e-1fa3-48b4-b817-b9231d3e9b4e"/>
+<input name="subject" type="hidden" id="contactSubject" value="Fine Art Question"/>
+<input name="from_name" type="hidden" value="liamdevine.ca Fine Art"/>
+<input name="photo_link" type="hidden" id="photoLink" value="" disabled/>
+<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off"/>
+<div class="chosen" id="chosen" hidden><img id="chosenImg" alt=""/><div><span id="chosenName"></span><span id="chosenSize"></span><button type="button" class="linkbtn" onclick="choose(null)">Remove</button></div></div>
+<label for="cName">Name<input id="cName" name="name" required autocomplete="name"/></label>
+<label for="cEmail">Email<input id="cEmail" name="email" type="email" required autocomplete="email"/></label>
+<label for="contactMessage">Message<textarea name="message" id="contactMessage" required></textarea></label>
+<button type="submit" id="contactSend">Send</button>
+<p class="form-error" id="contactError" role="alert"></p>
+</form>
+<div class="form-done" id="contactDone" role="status" aria-live="polite" hidden><h3>Thank you!</h3><p>Your message has come through, and I’ll be in touch personally, usually the same day. If you’d like to talk sooner, call or text me at <a href="tel:+16475299924">647-529-9924</a>.</p><p class="sig">Liam</p></div>
+</div>
+</div>
+</section>
+
+<footer class="foot"><div class="fa-wrap" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-block:34px;font-size:15px;color:var(--muted)">
+<span>© 2026 Liam Devine, London, Ontario</span>
+<span><a href="./">Portraits, family and pets</a> &nbsp; <a href="https://instagram.com/liamdevinephotography" target="_blank" rel="noopener">Instagram</a></span>
+</div></footer>
+
+<div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="See this print on a wall">
+<div class="room" id="room">
+<div class="floor" id="floor"></div>
+<div class="bench" id="bench" aria-hidden="true"><svg viewBox="0 0 600 170" preserveAspectRatio="none"><ellipse cx="300" cy="168" rx="310" ry="9" fill="#000" opacity=".28"/><path d="M52 62 L36 166 H48 L74 62Z M548 62 L564 166 H552 L526 62Z" fill="#2c2119"/><rect x="0" y="46" width="600" height="20" rx="3" fill="#3a2b20"/><rect x="6" y="6" width="588" height="42" rx="13" fill="#7d5636"/><rect x="6" y="6" width="588" height="15" rx="8" fill="#96683f"/><path d="M200 8V47M400 8V47" stroke="#5b3d26" stroke-width="2.5"/></svg></div>
+<div class="pr" id="pr"><img id="prImg" alt=""/></div>
+<div class="scale">Shown to scale. The bench is 5 feet wide.</div>
+<button class="rnd pclose" onclick="closePrint()" aria-label="Close">×</button>
+<button class="rnd pprev" onclick="stepPrint(-1)" aria-label="Previous photograph">❮</button>
+<button class="rnd pnext" onclick="stepPrint(1)" aria-label="Next photograph">❯</button>
+</div>
+<div class="panel" id="panel"></div>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Photo viewer"><button class="lb-close" onclick="closeLightbox()" aria-label="Close">×</button><button class="nav-arrow lb-prev" onclick="prevImage()" aria-label="Previous photo">❮</button><img id="lightbox-img" alt=""/><div class="lb-cap" id="lbCap"></div><button class="lb-order" id="lbOrder" onclick="orderFromLightbox()">Order this print</button><span class="lightbox-watermark">© Liam Devine</span><button class="nav-arrow lb-next" onclick="nextImage()" aria-label="Next photo">❯</button></div>
+<button id="backToTop" aria-label="Back to top">↑</button>
+
+<script>
+// ===== FINE ART GALLERY =====
+// Controlled from the Fine Art tab in the upload app, which saves one small
+// file (fineart-config.json): order, titles, prices, hidden photos, the
+// opening print and the price list. This page only reads.
+const CLOUD_NAME = 'dywzapiql';
+const BASE_FOLDERS = ['fine-art', 'fineart-only'];
+// How the page looks until the Fine Art tab saves something
+const FA_DEFAULTS = {
+  version: 1,
+  intro: 'Signed archival prints on fine art paper or canvas, made to order, from 8×10 to large format. Shipped across Canada.',
+  from: 'From $95',
+  hero: {on: true, id: 'portfolio/fine-art/print-2-2', title: 'Fog Tree', text: 'Canvas, 60 × 72 in.\nLimited edition of 25, signed and numbered.', price: '$3,950'},
+  items: [{id: 'portfolio/fine-art/print-2-2', t: 'Fog Tree', p: 'Limited edition'}],
+  prices: [
+    {h: 'Fine art paper', sub: 'Cotton rag paper, unframed', rows: [['8 × 10 in', '$95'], ['12 × 18 in', '$225'], ['16 × 24 in', '$395'], ['24 × 36 in', '$850'], ['36 × 54 in', '$1,650']]},
+    {h: 'Canvas', sub: 'Gallery wrap, ready to hang', rows: [['16 × 24 in', '$495'], ['20 × 30 in', '$695'], ['24 × 36 in', '$950'], ['30 × 40 in', '$1,300'], ['36 × 54 in', '$1,900'], ['45 × 45 in', '$2,250'], ['60 × 60 in', '$2,950']]},
+    {h: 'Acrylic & statement pieces', sub: 'Large format, made to order', rows: [['Acrylic, 45 × 45 in', 'Quoted'], ['Fog Tree, canvas 60 × 72 in · limited edition of 25, signed and numbered', '$3,950'], ['Other sizes and finishes', 'Ask']]}
+  ]
+};
+let CFG = FA_DEFAULTS;
+let PHOTOS = [];
+if('scrollRestoration' in history) history.scrollRestoration = 'manual';
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+function dec(v){ if(!v) return ''; try{ return decodeURIComponent(v); }catch(e){ return String(v); } }
+function cloudUrl(p, t){ return `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/f_auto,q_auto,${t}/v${p.version}/${p.public_id.split('/').map(encodeURIComponent).join('/')}.${p.format}`; }
+function imgUrl(p, w){ return cloudUrl(p, 'c_limit,w_' + w); }
+// The print's title if it has one in the app, otherwise its place on the wall
+function labelOf(p){ const h = CFG.hero || {}; return p.title || (h.on && h.id === p.public_id && h.title) || 'Photograph ' + p.no; }
+async function loadConfig(){
+  try{
+    const res = await fetch(`https://res.cloudinary.com/${CLOUD_NAME}/raw/upload/fineart-config.json?v=${Date.now()}`, {cache:'no-store'});
+    if(res.ok){ const c = await res.json(); if(c && typeof c === 'object') return Object.assign({}, FA_DEFAULTS, c); }
+  }catch(e){ /* nothing saved yet: the starting set-up stands */ }
+  return FA_DEFAULTS;
+}
+async function loadFolder(folder){
+  const res = await fetch(`https://res.cloudinary.com/${CLOUD_NAME}/image/list/${encodeURIComponent(folder)}.json?v=${Date.now()}`);
+  if(res.status === 404) return [];
+  if(!res.ok) throw new Error('Cloudinary list error ' + res.status);
+  const ctxOf = r => (r.context && (r.context.custom || r.context)) || {};
+  const ordOf = r => { const n = parseInt(ctxOf(r).order, 10); return isNaN(n) ? Infinity : n; };
+  return ((await res.json()).resources || [])
+    .sort((a, b) => { const x = ordOf(a), y = ordOf(b); return x === y ? a.public_id.localeCompare(b.public_id) : (x < y ? -1 : 1); })
+    .map(r => ({public_id: r.public_id, version: r.version, format: r.format, w: r.width || 3, h: r.height || 2, title: dec(ctxOf(r).t).trim()}));
+}
+const folderOf = id => String(id).split('/').slice(-2)[0];
+async function loadPhotos(){
+  const items = (CFG.items || []).filter(x => x && x.id);
+  const extra = [...new Set(items.map(x => folderOf(x.id)))].filter(f => !BASE_FOLDERS.includes(f));
+  // the main gallery must load; a missing extra gallery never takes the page down
+  const lists = await Promise.all([loadFolder('fine-art')].concat(['fineart-only', ...extra].map(f => loadFolder(f).catch(() => []))));
+  const byId = new Map(lists.flat().map(p => [p.public_id, p]));
+  if(!CFG.arranged){
+    // nothing arranged yet: same order as the main gallery
+    const known = new Map(items.map(x => [x.id, x]));
+    items.length = 0;
+    lists[0].concat(lists[1]).forEach(p => items.push(known.get(p.public_id) || {id: p.public_id}));
+  }
+  const out = [], seen = new Set();
+  items.forEach(x => {
+    const p = byId.get(x.id);
+    if(!p || seen.has(x.id)) return;
+    seen.add(x.id);
+    if(!x.hide) out.push(Object.assign({}, p, {title: x.n ? (x.t || p.title) : '', onPhoto: x.n === 'on', price: x.p || ''}));
+  });
+  // new uploads the Fine Art tab hasn't arranged yet go at the end
+  lists[0].concat(lists[1]).forEach(p => { if(!seen.has(p.public_id)) out.push(Object.assign({}, p, {title: '', price: ''})); });
+  return out.map((p, i) => Object.assign(p, {
+    folder: 'fine-art', no: i + 1, caption: '', blurb: '',
+    alt: (p.title || 'Fine art photograph ' + (i + 1)) + ' by Liam Devine'
+  }));
+}
+
+const $id = id => document.getElementById(id);
+const pressable = (n, fn) => { n.tabIndex = 0; n.setAttribute('role', 'button'); n.onclick = fn; n.onkeydown = e => { if(e.target === n && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); fn(); } }; };
+
+// ---- opening print ----
+function renderLead(){
+  const h = CFG.hero || {}, box = $id('lead'), i = PHOTOS.findIndex(p => p.public_id === h.id);
+  box.hidden = !h.on || i < 0;
+  if(box.hidden){ document.querySelector('.fh').style.position = 'relative'; return; }
+  const p = PHOTOS[i], name = h.title || p.title || '';
+  box.innerHTML = '';
+  box.classList.toggle('long', name.length > 12);
+  const im = el('figure', 'open-img'); im.style.setProperty('--ar', (p.w / p.h).toFixed(4));
+  pressable(im, () => openPrint(i)); im.setAttribute('aria-label', 'See ' + (name || labelOf(p)) + ' on a wall');
+  const img = el('img'); img.alt = p.alt; img.width = p.w; img.height = p.h; img.fetchPriority = 'high';
+  img.sizes = '(max-width:900px) 100vw, 60vw'; img.srcset = [900, 1400, 2000].map(w => imgUrl(p, w) + ' ' + w + 'w').join(', '); img.src = imgUrl(p, 1400);
+  im.appendChild(img); box.appendChild(im);
+  const t = el('div', 'open-t'), w = el('div', 'fa-wrap');
+  if(name) w.appendChild(el('h2', '', name));
+  const info = el('div', 'open-info');
+  if(h.text) info.appendChild(el('p', '', h.text));
+  if(h.price) info.appendChild(el('div', 'lp', h.price));
+  w.appendChild(info);
+  const acts = el('div', 'open-acts');
+  const a = el('button', 'b2', 'See it on a wall'); a.type = 'button'; a.onclick = () => openPrint(i);
+  const b = el('button', 'b2 line', 'Order this print'); b.type = 'button'; b.onclick = () => { openChoice = optionsFor(p)[0] || null; orderThis(p); };
+  acts.appendChild(a); acts.appendChild(b); w.appendChild(acts);
+  t.appendChild(w); box.appendChild(t);
+}
+
+// ---- the collection ----
+// Works out the row breaks that keep every row close to the same height, so
+// rows always fill the width and no photo is cropped or stranded.
+function planRows(list, W, gap, target, max){
+  const r = list.map(p => p.w / p.h), n = r.length, best = [0], from = [0];
+  for(let j = 1; j <= n; j++){
+    best[j] = Infinity;
+    for(let i = j - 1, sum = 0; i >= 0 && j - i <= 6; i--){
+      sum += r[i];
+      const h = (W - gap * (j - i - 1)) / sum;
+      const cost = best[i] + Math.pow((h - target) / target, 2) + (h > max ? 4 * Math.pow(h / max, 2) : 0);
+      if(cost < best[j]){ best[j] = cost; from[j] = i; }
+    }
+  }
+  const rows = [];
+  for(let j = n; j > 0; j = from[j]) rows.unshift([from[j], j]);
+  return rows.map(([a, b]) => {
+    const sum = r.slice(a, b).reduce((x, y) => x + y, 0);
+    return {a, b, h: Math.min((W - gap * (b - a - 1)) / sum, max * 1.25)};
+  });
+}
+let drawnW = 0;
+function renderWall(){
+  const box = $id('wall'), W = box.clientWidth, phone = window.innerWidth <= 900, gap = phone ? 8 : 16;
+  drawnW = W;
+  box.innerHTML = '';
+  planRows(PHOTOS, W, gap, phone ? (window.innerWidth > 600 ? 300 : 225) : Math.min(560, W * .36), phone ? 420 : Math.max(520, window.innerHeight * .82)).forEach(row => {
+    const line = el('div', 'rw'); line.style.setProperty('--g', gap + 'px');
+    for(let i = row.a; i < row.b; i++){
+      const p = PHOTOS[i], w = row.h * p.w / p.h, fig = el('figure', 'pc'), im = el('div', 'im'), img = el('img', 'loading');
+      fig.style.width = w + 'px'; im.style.height = row.h + 'px';
+      pressable(fig, () => openPrint(i)); fig.setAttribute('aria-label', 'See ' + labelOf(p) + ' on a wall');
+      img.alt = p.alt; img.decoding = 'async'; img.loading = i < 3 ? 'eager' : 'lazy';
+      img.onload = img.onerror = () => img.classList.remove('loading');
+      img.sizes = Math.ceil(w) + 'px'; img.srcset = [400, 800, 1200, 1800].map(x => imgUrl(p, x) + ' ' + x + 'w').join(', '); img.src = imgUrl(p, 800);
+      im.appendChild(img); fig.appendChild(im);
+      const cap = el('figcaption'), price = p.price || CFG.from || '';
+      if(p.title && p.onPhoto) im.appendChild(el('div', 'on', p.title));
+      else if(p.title) cap.appendChild(el('span', 'pt', p.title));
+      if(price) cap.appendChild(el('span', '', price));
+      if(cap.children.length) fig.appendChild(cap);
+      line.appendChild(fig);
+    }
+    box.appendChild(line);
+  });
+}
+let rz = 0;
+window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if(PHOTOS.length && $id('wall').clientWidth !== drawnW && lb.style.display !== 'flex') renderWall(); if(PV.on) hang(); }, 120); });
+
+// ---- on the wall ----
+const PV = {on: false, i: 0, opt: null};
+let openChoice = null;
+const SIZE_RE = /(\d+(?:\.\d+)?)\s*[×xX]\s*(\d+(?:\.\d+)?)/;
+// Sizes come from the price list. A numbered edition only offers its own size.
+function optionsFor(p){
+  const h = CFG.hero || {}, m = h.id === p.public_id && /edition/i.test(h.text || '') && SIZE_RE.exec(h.text);
+  if(m) return [{group: 'Limited edition', label: m[0].replace(/[xX]/, '×') + ' in', a: +m[1], b: +m[2], price: h.price || '', paper: /paper/i.test(h.text)}];
+  const out = [];
+  (CFG.prices || []).forEach(s => (s.rows || []).forEach(r => {
+    const k = /^\s*(\d+(?:\.\d+)?)\s*[×xX]\s*(\d+(?:\.\d+)?)\s*(?:in|")?\s*$/.exec(r[0]);
+    if(k) out.push({group: s.h, sub: s.sub, label: r[0], a: +k[1], b: +k[2], price: r[1], paper: /paper/i.test(s.h)});
+  }));
+  return out;
+}
+function openPrint(i){
+  const again = PV.on;
+  PV.i = i; PV.on = true;
+  const p = PHOTOS[i], opts = optionsFor(p);
+  // keep the size someone picked while they flick through photos
+  const same = PV.opt && opts.find(o => o.group === PV.opt.group && o.label === PV.opt.label);
+  PV.opt = same || opts.find(o => !o.paper && Math.max(o.a, o.b) === 36) || opts[Math.floor(opts.length / 2)] || null;
+  $id('prImg').src = imgUrl(p, 1400); $id('prImg').alt = p.alt;
+  $id('pv').classList.add('show'); document.body.classList.add('locked');
+  drawPanel(opts); hang();
+  if(!again){ history.pushState({ldPrint: true}, ''); document.querySelector('.pclose').focus({preventScroll: true}); }
+  [1, -1].forEach(d => { const n = PHOTOS[(i + d + PHOTOS.length) % PHOTOS.length]; new Image().src = imgUrl(n, 1400); });
+}
+function hidePrint(){ PV.on = false; $id('pv').classList.remove('show'); document.body.classList.remove('locked'); }
+function closePrint(){ if(history.state && history.state.ldPrint) history.back(); else hidePrint(); }
+function stepPrint(d){ openPrint((PV.i + d + PHOTOS.length) % PHOTOS.length); $id('panel').scrollTop = 0; }
+function drawPanel(opts){
+  const p = PHOTOS[PV.i], box = $id('panel'); box.innerHTML = '';
+  if(p.title || (CFG.hero && CFG.hero.id === p.public_id && CFG.hero.title)) box.appendChild(el('h2', '', p.title || CFG.hero.title));
+  const now = el('div', 'now'); now.setAttribute('aria-live', 'polite'); box.appendChild(now);
+  const show = () => {
+    now.innerHTML = '';
+    const o = PV.opt; if(!o) { now.textContent = p.price || CFG.from || ''; return; }
+    now.appendChild(document.createTextNode(o.price)); now.appendChild(el('small', '', o.label + ', ' + o.group.toLowerCase()));
+  };
+  const btns = [];
+  [...new Set(opts.map(o => o.group))].forEach(g => {
+    const set = el('fieldset', 'grp'); set.appendChild(el('legend', '', g));
+    const line = el('div', 'szs');
+    opts.filter(o => o.group === g).forEach(o => {
+      const b = el('button', '', o.label.replace(/\s*in$/, '')); b.type = 'button'; b.setAttribute('aria-label', o.label + ', ' + g + ', ' + o.price);
+      b.onclick = () => { PV.opt = o; press(); show(); hang(); };
+      btns.push([b, o]); line.appendChild(b);
+    });
+    set.appendChild(line); box.appendChild(set);
+  });
+  const press = () => btns.forEach(([b, o]) => b.setAttribute('aria-pressed', o === PV.opt));
+  press(); show();
+  const acts = el('div', 'acts');
+  const a = el('button', 'b2', 'Order this print'); a.type = 'button'; a.onclick = () => { openChoice = PV.opt; orderThis(p); };
+  const f = el('button', 'b2 line', 'View full screen'); f.type = 'button'; f.onclick = () => openLightbox(PHOTOS, PV.i, q => { openChoice = PV.opt; orderThis(q); });
+  acts.appendChild(a); acts.appendChild(f); box.appendChild(acts);
+  box.appendChild(el('p', 'fineprint', 'Sizes in inches. Final proportions follow the photograph, and I’ll confirm them with you before printing.'));
+}
+// Everything in the room is placed in real inches, then scaled to the screen
+function hang(){
+  const room = $id('room'), W = room.clientWidth, H = room.clientHeight, p = PHOTOS[PV.i];
+  if(!W || !H) return;
+  const o = PV.opt || {a: 24, b: 36, paper: false}, r = p.w / p.h;
+  const long = Math.max(o.a, o.b), short = Math.min(o.a, o.b);
+  let bw = r >= 1 ? long : short, bh = r >= 1 ? short : long;       // size turned to suit the photo
+  if(r > bw / bh) bh = bw / r; else bw = bh * r;                    // photo kept whole inside it
+  const floorIn = 13, seen = Math.max(108, 0);                       // 9 ft of wall above the floor
+  const k = Math.min(H / (seen + floorIn), W / 84);                  // pixels per inch
+  const fl = floorIn * k;
+  $id('floor').style.height = fl + 'px'; $id('floor').style.setProperty('--skirt', 4 * k + 'px');
+  const be = $id('bench'); be.style.width = 60 * k + 'px'; be.style.height = 17 * k + 'px'; be.style.bottom = fl - 5 * k + 'px';
+  const pr = $id('pr'), m = o.paper ? 1 : 0;                         // paper prints show a 1 inch border
+  const centre = Math.max(62, 24 + bh / 2);                          // hung at eye level, clear of the bench
+  pr.className = 'pr' + (o.paper ? ' paper' : '');
+  pr.style.padding = m * k + 'px';
+  pr.style.width = bw * k + 'px'; pr.style.height = bh * k + 'px';
+  pr.style.bottom = fl + (centre - bh / 2) * k + 'px';
+}
+window.addEventListener('popstate', () => { if(PV.on && lb.style.display !== 'flex' && !(history.state && history.state.ldPrint)) hidePrint(); });
+document.addEventListener('keydown', e => {
+  if(!PV.on || lb.style.display === 'flex') return;
+  if(e.key === 'Escape') closePrint();
+  if(e.key === 'ArrowRight') stepPrint(1);
+  if(e.key === 'ArrowLeft') stepPrint(-1);
+  if(e.key === 'Tab'){
+    const f = [...$id('pv').querySelectorAll('button')], a = f[0], z = f[f.length - 1];
+    if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); }
+    else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); }
+  }
+});
+(function(){ // swipe the room to change photo
+  let sx = null; const r = $id('room');
+  r.addEventListener('touchstart', e => { sx = e.touches.length === 1 ? e.touches[0].clientX : null; }, {passive: true});
+  r.addEventListener('touchend', e => { if(sx === null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if(Math.abs(d) > 50) stepPrint(d < 0 ? 1 : -1); }, {passive: true});
+})();
+
+// ---- price list ----
+function renderPrices(){
+  const grid = $id('ppGrid'); grid.innerHTML = '';
+  (CFG.prices || []).filter(s => s && s.h).forEach(s => {
+    const d = el('div', 'pp'); d.appendChild(el('h3', '', s.h));
+    if(s.sub) d.appendChild(el('p', 'sub', s.sub));
+    const ul = el('ul');
+    (s.rows || []).forEach(r => { const li = el('li'); li.appendChild(el('span', '', r[0])); li.appendChild(el('b', '', r[1])); ul.appendChild(li); });
+    d.appendChild(ul); grid.appendChild(d);
+  });
+}
+(function(){
+  const b = $id('backToTop');
+  window.addEventListener('scroll', () => b.classList.toggle('show', window.scrollY > 900), {passive:true});
+  b.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+})();
+
+// ===== LIGHTBOX =====
+// Same gestures as before: pinch to zoom, pan when zoomed, swipe left/right,
+// swipe down or tap to close, double-tap to zoom. The page stays put underneath.
+const LB = {list:[], index:0, savedY:0, onOrder:null};
+const lb = document.getElementById('lightbox');
+const lbImg = document.getElementById('lightbox-img');
+
+function lbShow(){
+  const p = LB.list[LB.index];
+  if(!p) return;
+  lbImg.src = imgUrl(p, 2000);
+  lbImg.alt = p.alt;
+  const cap = document.getElementById('lbCap');
+  cap.innerHTML = '';
+  const t = p.title, c = p.caption || '';
+  if(t) cap.appendChild(el('div', 'ct', t));
+  if(c && c !== t) cap.appendChild(el('div', 'cb', c));
+  else if(p.blurb && p.showBlurb) cap.appendChild(el('div', 'cb', p.blurb));
+  document.getElementById('lbOrder').style.display = (p.folder === 'fine-art' && LB.onOrder) ? 'block' : 'none';
+  [1, -1].forEach(d => {
+    if(LB.list.length < 2) return;
+    const n = LB.list[(LB.index + d + LB.list.length) % LB.list.length];
+    const im = new Image(); im.src = imgUrl(n, 2000);
+  });
+}
+function openLightbox(list, index, onOrder){
+  if(!list || !list.length) return;
+  resetZoom();
+  LB.list = list; LB.index = Math.max(0, index); LB.onOrder = onOrder || null;
+  LB.savedY = window.scrollY;
+  document.body.style.position = 'fixed';
+  document.body.style.top = -LB.savedY + 'px';
+  document.body.style.width = '100%';
+  lb.style.display = 'flex';
+  lb.classList.remove('bare');
+  lbShow();
+  history.pushState({ldLightbox:true}, '');
+}
+function closeLightbox(){
+  if(history.state && history.state.ldLightbox){ history.back(); }
+  else { actuallyCloseLightbox(); }
+}
+function actuallyCloseLightbox(){
+  resetZoom();
+  const html = document.documentElement;
+  html.style.scrollBehavior = 'auto';
+  document.body.style.position = '';
+  document.body.style.top = '';
+  document.body.style.width = '';
+  window.scrollTo({top: LB.savedY, left: 0, behavior: 'auto'});
+  requestAnimationFrame(() => { lb.style.display = 'none'; html.style.scrollBehavior = ''; });
+}
+window.addEventListener('popstate', () => { if(lb.style.display === 'flex') actuallyCloseLightbox(); });
+function nextImage(){ resetZoom(); LB.index = (LB.index + 1) % LB.list.length; lbShow(); }
+function prevImage(){ resetZoom(); LB.index = (LB.index - 1 + LB.list.length) % LB.list.length; lbShow(); }
+function orderFromLightbox(){
+  const p = LB.list[LB.index];
+  const go = LB.onOrder;
+  closeLightbox();
+  if(go) setTimeout(() => go(p), 240);
+}
+document.addEventListener('keydown', e => {
+  if(lb.style.display !== 'flex') return;
+  if(e.key === 'ArrowRight') nextImage();
+  if(e.key === 'ArrowLeft') prevImage();
+  if(e.key === 'Escape') closeLightbox();
+});
+
+const ZOOM_MAX = 4;
+let zScale = 1, zX = 0, zY = 0, gesture = null, lastTapT = 0, lastTouchT = 0, tapTimer = null, lastMultiT = 0;
+const isZoomed = () => zScale > 1.01;
+const tDist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+const tMid = (a, b) => ({x:(a.clientX + b.clientX) / 2, y:(a.clientY + b.clientY) / 2});
+function applyZoom(animate){ lbImg.style.transition = animate ? 'transform .25s ease' : 'none'; lbImg.style.transform = `translate(${zX}px, ${zY}px) scale(${zScale})`; }
+function clampPan(){
+  const w = lbImg.offsetWidth * zScale, h = lbImg.offsetHeight * zScale;
+  const mx = Math.max(0, (w - window.innerWidth) / 2), my = Math.max(0, (h - window.innerHeight) / 2);
+  zX = Math.min(mx, Math.max(-mx, zX)); zY = Math.min(my, Math.max(-my, zY));
+}
+function resetZoom(){ zScale = 1; zX = 0; zY = 0; lbImg.style.transition = ''; lbImg.style.transform = ''; }
+function resetZoomAnimated(){
+  zScale = 1; zX = 0; zY = 0;
+  lbImg.style.transition = 'transform .25s ease'; lbImg.style.transform = 'translate(0px, 0px) scale(1)';
+  setTimeout(() => { lbImg.style.transition = ''; lbImg.style.transform = ''; }, 260);
+}
+function tapClose(){
+  lbImg.style.transition = 'transform .2s ease, opacity .2s ease';
+  lbImg.style.transform = 'scale(0.85)'; lbImg.style.opacity = '0';
+  setTimeout(() => { closeLightbox(); lbImg.style.transition = ''; lbImg.style.transform = ''; lbImg.style.opacity = ''; }, 180);
+}
+const isControl = t => t.closest && t.closest('.nav-arrow, .lb-close, .lb-order');
+['gesturestart','gesturechange','gestureend'].forEach(ev => lb.addEventListener(ev, e => e.preventDefault()));
+lb.addEventListener('touchstart', e => {
+  lastTouchT = Date.now();
+  if(isControl(e.target)) return;
+  if(e.touches.length >= 2) lastMultiT = Date.now();
+  if(e.touches.length === 2){
+    clearTimeout(tapTimer); lbImg.style.opacity = ''; lb.style.background = '';
+    lbImg.style.transform = '';
+    gesture = {type:'pinch', d0:tDist(e.touches[0], e.touches[1]), m0:tMid(e.touches[0], e.touches[1]), s0:zScale, x0:zX, y0:zY};
+    lbImg.style.transition = 'none'; e.preventDefault();
+  } else if(e.touches.length === 1){
+    const t = e.touches[0];
+    gesture = isZoomed()
+      ? {type:'pan', sx:t.clientX, sy:t.clientY, x0:zX, y0:zY, moved:false, t0:Date.now()}
+      : {type:'swipe', sx:t.clientX, sy:t.clientY, drag:false, t0:Date.now()};
+  }
+}, {passive:false});
+lb.addEventListener('touchmove', e => {
+  if(!gesture) return;
+  if(gesture.type === 'pinch' && e.touches.length >= 2){
+    e.preventDefault();
+    const d = tDist(e.touches[0], e.touches[1]), m = tMid(e.touches[0], e.touches[1]);
+    const s = Math.min(ZOOM_MAX, Math.max(1, gesture.s0 * d / gesture.d0));
+    const cx = m.x - window.innerWidth / 2, cy = m.y - window.innerHeight / 2;
+    const c0x = gesture.m0.x - window.innerWidth / 2, c0y = gesture.m0.y - window.innerHeight / 2;
+    zX = cx - (c0x - gesture.x0) * (s / gesture.s0); zY = cy - (c0y - gesture.y0) * (s / gesture.s0);
+    zScale = s; clampPan(); applyZoom(false); return;
+  }
+  if(gesture.type === 'pan' && e.touches.length === 1){
+    e.preventDefault();
+    const t = e.touches[0];
+    zX = gesture.x0 + (t.clientX - gesture.sx); zY = gesture.y0 + (t.clientY - gesture.sy);
+    if(Math.abs(t.clientX - gesture.sx) > 6 || Math.abs(t.clientY - gesture.sy) > 6) gesture.moved = true;
+    clampPan(); applyZoom(false); return;
+  }
+  if(gesture.type === 'swipe' && e.touches.length === 1){
+    const t = e.touches[0], dX = t.clientX - gesture.sx, dY = t.clientY - gesture.sy;
+    if(Math.abs(dY) > Math.abs(dX) && dY > 10){
+      gesture.drag = true; e.preventDefault();
+      const pr = Math.min(dY / 160, 1);
+      lbImg.style.transition = 'none';
+      lbImg.style.transform = `translateY(${dY}px) scale(${1 - pr * 0.3})`;
+      lbImg.style.opacity = `${1 - pr * 0.6}`;
+      lb.style.background = `rgba(0,0,0,${0.94 - pr * 0.6})`;
+    }
+  }
+}, {passive:false});
+lb.addEventListener('touchend', e => {
+  if(isControl(e.target)){ gesture = null; return; }
+  if(!gesture) return;
+  const g = gesture;
+  if(g.type === 'pinch'){
+    lastMultiT = Date.now();
+    if(e.touches.length >= 2) return;
+    if(e.touches.length === 1){
+      if(zScale <= 1.02){ resetZoomAnimated(); gesture = null; return; }
+      const t = e.touches[0];
+      gesture = {type:'pan', sx:t.clientX, sy:t.clientY, x0:zX, y0:zY, moved:true, t0:Date.now()};
+      return;
+    }
+    if(zScale <= 1.02) resetZoomAnimated(); else { clampPan(); applyZoom(true); }
+    gesture = null; return;
+  }
+  if(g.type === 'pan'){
+    if(e.touches.length > 0) return;
+    if(!g.moved && Date.now() - g.t0 < 250){
+      e.preventDefault();
+      const now = Date.now();
+      if(now - lastTapT < 320){ lastTapT = 0; resetZoomAnimated(); } else { lastTapT = now; }
+    } else { clampPan(); applyZoom(true); }
+    gesture = null; return;
+  }
+  const t = e.changedTouches[0], dX = t.clientX - g.sx, dY = t.clientY - g.sy, dur = Date.now() - g.t0;
+  gesture = null;
+  if(g.drag){
+    lbImg.style.transition = 'transform .25s ease, opacity .25s ease';
+    lb.style.transition = 'background .25s ease';
+    if(dY > 55){
+      lbImg.style.transform = 'translateY(300px) scale(0.7)'; lbImg.style.opacity = '0';
+      setTimeout(() => { closeLightbox(); lbImg.style.transition = ''; lbImg.style.transform = ''; lbImg.style.opacity = ''; lb.style.background = ''; lb.style.transition = ''; }, 220);
+    } else { lbImg.style.transform = ''; lbImg.style.opacity = ''; lb.style.background = ''; }
+    return;
+  }
+  if(Math.abs(dX) < 12 && Math.abs(dY) < 12 && dur < 300){
+    e.preventDefault();
+    if(Date.now() - lastMultiT < 450) return;   // the end of a pinch is not a tap
+    const now = Date.now();
+    if(now - lastTapT < 350){
+      lastTapT = 0; clearTimeout(tapTimer);
+      zoomAt(t.clientX, t.clientY);
+    } else {
+      lastTapT = now; clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => lb.classList.toggle('bare'), 360);
+    }
+    return;
+  }
+  if(dX < -50) nextImage();
+  if(dX > 50) prevImage();
+}, {passive:false});
+lb.addEventListener('click', e => { if(e.target === lb) closeLightbox(); });
+// mouse: double-click zooms in and out; a single click does nothing
+lbImg.addEventListener('dblclick', e => { if(Date.now() - lastTouchT < 600) return; if(isZoomed()) resetZoomAnimated(); else zoomAt(e.clientX, e.clientY); });
+function zoomAt(cx, cy){
+  zScale = 2.5;
+  zX = -(cx - window.innerWidth / 2) * (zScale - 1);
+  zY = -(cy - window.innerHeight / 2) * (zScale - 1);
+  clampPan(); applyZoom(true);
+}
+// turning the phone: start the photo fresh at the new size
+window.addEventListener('orientationchange', () => { if(lb.style.display === 'flex'){ resetZoom(); } });
+window.addEventListener('resize', () => { if(lb.style.display === 'flex' && !gesture){ resetZoom(); } });
+// iOS: don't spend the first tap on a hover state
+document.addEventListener('touchstart', function(){}, true);
+
+// ===== ORDERS =====
+// No cart: an order starts as a message. The email includes the size, the
+// price shown, and a link to the exact photo.
+let lastFill = '';
+function choose(p){
+  const link = $id('photoLink'), o = openChoice;
+  $id('chosen').hidden = !p; link.disabled = !p; link.value = p ? imgUrl(p, 1600) : '';
+  const m = $id('contactMessage');
+  const text = p ? 'Hello Liam,\n\nI’d like to order a print.\n\nPhoto: ' + labelOf(p) + '\n' + (o ? 'Size: ' + o.label + ', ' + o.group + (o.price ? ' (' + o.price + ')' : '') : 'Size: ') + '\n\nPlease let me know about availability and shipping.\n\nThank you.' : '';
+  if(!m.value.trim() || m.value === lastFill){ m.value = text; lastFill = text; }   // never overwrite what a visitor typed
+  $id('contactSubject').value = p ? 'Fine Art Print Order' : 'Fine Art Question';
+  if(p){ $id('chosenImg').src = imgUrl(p, 300); $id('chosenImg').alt = p.alt; $id('chosenName').textContent = labelOf(p); $id('chosenSize').textContent = o ? o.label + ', ' + o.group.toLowerCase() : ''; }
+}
+function orderThis(p){
+  choose(p);
+  if(PV.on) closePrint();
+  setTimeout(() => $id('contact').scrollIntoView({behavior: 'smooth'}), 260);
+}
+
+// ===== CONTACT FORM =====
+// Sends through Web3Forms in the background and shows a thank-you right here.
+// If scripts fail, the form still submits the old way.
+(function contactForm(){
+  const form = document.getElementById('contactForm');
+  if(!form || !window.fetch) return;
+  const btn = document.getElementById('contactSend');
+  const err = document.getElementById('contactError');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    err.textContent = '';
+    const data = Object.fromEntries(new FormData(form));
+    if(data.botcheck) return;
+    btn.disabled = true; btn.textContent = 'Sending…';
+    try{
+      const res = await fetch(form.action, {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'}, body:JSON.stringify(data)});
+      const j = await res.json().catch(() => ({}));
+      if(!res.ok || j.success === false) throw new Error(j.message || 'send failed');
+      form.classList.add('leaving');
+      await new Promise(ok => setTimeout(ok, 350));
+      form.hidden = true;
+      const done = document.getElementById('contactDone');
+      done.hidden = false;
+      done.scrollIntoView({behavior:'smooth', block:'center'});
+    }catch(ex){
+      err.innerHTML = 'Sorry, that didn’t send. Please try again, or email <a href="mailto:liamdevinephotography@gmail.com">liamdevinephotography@gmail.com</a> or call 647-529-9924.';
+      btn.disabled = false; btn.textContent = 'Send';
+    }
+  });
+})();
+
+// ===== START =====
+(async function(){
+  const box = $id('wall');
+  CFG = await loadConfig();
+  $id('gIntro').textContent = CFG.intro || '';
+  renderPrices();
+  try{ PHOTOS = await loadPhotos(); }
+  catch(e){ box.innerHTML = '<p class="quiet">Photos could not be loaded right now. Please refresh in a moment.</p>'; return; }
+  if(!PHOTOS.length){ box.innerHTML = '<p class="quiet">No photos here yet.</p>'; return; }
+  renderLead(); renderWall();
+  // fineart.html?print=<photo> opens straight onto that print (for QR codes and links)
+  const want = new URLSearchParams(location.search).get('print');
+  const at = want ? PHOTOS.findIndex(p => p.public_id === want || p.public_id.split('/').pop() === want) : -1;
+  if(at >= 0){ openPrint(at); return; }
+  if(location.hash){ const t = $id(location.hash.slice(1)); if(t) t.scrollIntoView(); }
+})();
+</script>
+<script data-goatcounter="https://liamdevine.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

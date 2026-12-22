@@ -287,6 +287,21 @@ footer.foot b{font-family:var(--serif);font-weight:400;font-size:20px;color:var(
 
 
 /* ===== homepage ===== */
+/* two doors: sessions and fine art */
+.doors{display:flex;height:min(92vh,860px);height:min(92svh,860px);background:#000;gap:2px}
+.door{position:relative;flex:1 1 0;min-width:0;overflow:hidden;text-decoration:none;color:var(--paper);transition:flex-grow .8s cubic-bezier(.2,.8,.2,1)}
+.door:hover{color:var(--paper)}
+@media(hover:hover){.door:hover{flex-grow:1.35}}
+.door-im{position:absolute;inset:0;background:#141416 50% 40%/cover no-repeat}
+.door::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,5,6,.88) 0%,rgba(5,5,6,.35) 34%,rgba(5,5,6,0) 60%)}
+.door:focus-visible{outline-offset:-6px}
+.door-t{position:absolute;z-index:1;left:max(20px,3vw);right:20px;bottom:clamp(26px,5vh,52px);display:flex;flex-direction:column;gap:8px}
+.door-t b{font-family:var(--serif);font-weight:400;font-size:clamp(46px,7.4vw,124px);line-height:.92;letter-spacing:-.02em;white-space:nowrap}
+.door-t span{font-size:18px;color:#DCD7CD;max-width:360px}
+@media(max-width:700px){.doors{flex-direction:column;height:auto}.door{flex:none;height:62vh;height:62svh}.door-t b{font-size:21vw}.door-t span{font-size:17px}}
+.topnav a{white-space:nowrap}
+@media(max-width:900px){.topnav{gap:18px}}
+@media(max-width:600px){.topbar .brand small{display:none}.topnav{letter-spacing:.14em}}
 .hero{position:relative;height:100vh;height:100svh;min-height:600px;max-height:1000px;overflow:hidden;background:#000}
 .hs{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease;overflow:hidden}
 .hs.on{opacity:1}
@@ -400,6 +415,7 @@ form textarea{min-height:180px;resize:vertical}
 <a class="brand" href="./"><b>Liam Devine</b><small>Photography · London, ON</small></a>
 <nav class="topnav" aria-label="Main">
 <a class="hide-m" href="#galleries">Galleries</a>
+<a href="fineart.html" class="art-link">Fine Art</a>
 <a class="hide-m" href="#pricing">Pricing</a>
 <a class="hide-m" href="#about">About</a>
 <a class="book" href="#contact">Book</a>
@@ -420,6 +436,11 @@ form textarea{min-height:180px;resize:vertical}
 </div>
 <div class="dots late" id="heroDots"></div>
 </div>
+</section>
+
+<section class="doors" aria-label="Two sides of the work">
+<a class="door" id="doorSessions" href="#galleries"><span class="door-im"></span><span class="door-t"><b>Sessions</b><span>Portraits, family and pets. Book a session from $245.</span></span></a>
+<a class="door" id="doorArt" href="fineart.html"><span class="door-im"></span><span class="door-t"><b>Fine art</b><span>Signed prints. See any photograph on a wall, to scale.</span></span></a>
 </section>
 
 <nav class="catbar" id="galleries" aria-label="Galleries">
@@ -544,7 +565,7 @@ if(!location.hash) window.scrollTo(0, 0);
 const $ = (s, el) => (el || document).querySelector(s);
 function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
 function dec(v){ if(!v) return ''; try{ return decodeURIComponent(v); }catch(e){ return String(v); } }
-function galleryHref(folder){ return 'gallery.html?c=' + encodeURIComponent(folder); }
+function galleryHref(folder){ return folder === 'fine-art' ? 'fineart.html' : 'gallery.html?c=' + encodeURIComponent(folder); }
 
 function humanName(name){
   const w = String(name || '').replace(/[-_]+/g, ' ').trim();
@@ -1133,7 +1154,7 @@ function renderPreviewGrid(box, photos, opts){
 function bigButton(folder, label, n){
   const a = el('a', 'bigbtn');
   a.href = galleryHref(folder);
-  const word = folder === 'fine-art' ? 'View all prints'
+  const word = folder === 'fine-art' ? 'Enter the fine art gallery'
     : folder === 'showcase' ? `View all ${n} Speed & Motion photos`
     : `View all ${n} ${label.toLowerCase()}`;
   a.appendChild(el('span', '', word));
@@ -1165,10 +1186,10 @@ function sectionFor(folder, photos){
   head.appendChild(left);
   wrap.appendChild(head);
 
-  const open = (list, i) => openLightbox(list, i, folder === 'fine-art' ? orderThis : null);
+  const open = (list, i) => { if(folder === 'fine-art') location.href = 'fineart.html?print=' + encodeURIComponent(list[i].public_id); else openLightbox(list, i, null); };
   if(folder === 'fine-art'){
     sec.classList.add('wallband');
-    const intro = el('p', 'pv-intro', 'Archival prints on fine art paper, canvas or framed, from 8×10 to large format. Often one of one. Shipped across Canada.');
+    const intro = el('p', 'pv-intro', 'Signed archival prints on fine art paper or canvas, made to order. Shipped across Canada.');
     intro.style.marginBottom = '30px';
     wrap.appendChild(intro);
     const grid = el('div');
@@ -1201,6 +1222,27 @@ async function buildPreviews(){
   renderChips(document.getElementById('chips'), folders, null);
   const box = document.getElementById('previews');
   const results = await Promise.all(folders.map(f => loadPhotos(f).then(p => [f, p]).catch(() => [f, null])));
+  // Fine Art follows its own tab in the upload app: same order, same hidden photos
+  const art = results.find(r => r[0] === 'fine-art');
+  let artHero = 'portfolio/fine-art/print-2-2';
+  if(art && art[1]){
+    try{
+      const r = await fetch(`https://res.cloudinary.com/${CLOUD_NAME}/raw/upload/fineart-config.json?v=${Date.now()}`, {cache:'no-store'});
+      if(r.ok){
+        const c = await r.json(), items = Array.isArray(c.items) ? c.items : [];
+        if(c.hero && c.hero.id) artHero = c.hero.id;
+        const at = new Map(items.map((x, i) => [x.id, i])), hid = new Set(items.filter(x => x.hide).map(x => x.id));
+        const pos = p => at.has(p.public_id) ? at.get(p.public_id) : Infinity;
+        art[1] = art[1].filter(p => !hid.has(p.public_id));
+        if(c.arranged) art[1].sort((a, b) => { const x = pos(a), y = pos(b); return x === y ? 0 : x - y; });
+      }
+    }catch(e){ /* nothing saved yet: gallery order stands */ }
+  }
+  const doorPic = (id, p) => { const d = document.getElementById(id); if(p) d.querySelector('.door-im').style.backgroundImage = `url("${tileUrl(p, 'big', 1400)}")`; };
+  const people = results.find(r => ['portraits', 'family', 'pets'].includes(r[0]) && r[1] && r[1].length);
+  doorPic('doorSessions', people && people[1][0]);
+  if(art && art[1] && art[1].length) doorPic('doorArt', art[1].find(p => p.public_id === artHero) || art[1][0]);
+  else { document.getElementById('doorArt').hidden = true; document.querySelectorAll('.art-link').forEach(a => { a.hidden = true; }); }
   box.innerHTML = '';
   let any = false;
   results.forEach(([f, photos]) => {

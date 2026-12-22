@@ -273,6 +273,30 @@ a.text-btn{text-decoration:none;width:fit-content;color:var(--good);border-color
 .num-row{display:flex;align-items:center;gap:10px;margin-bottom:16px}
 .num-row button{width:44px;height:44px;border-radius:4px;border:1px solid var(--hairline);background:var(--panel);color:var(--text);font-size:1.2rem;cursor:pointer}
 .num-row .num{flex:1;text-align:center;font-family:'JetBrains Mono',monospace;font-size:.9rem;color:var(--text)}
+
+/* ===== Fine Art page tab ===== */
+.tab{padding-left:4px;padding-right:4px;white-space:nowrap}
+.fa-banner{font-size:.84rem;line-height:1.5;color:var(--text-dim);border:1px solid var(--hairline);border-left:3px solid #D9A441;border-radius:4px;background:var(--panel);padding:10px 12px;margin-bottom:12px}
+.fa-banner b{color:var(--text);font-weight:500}
+.fa-cards{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.fa-card{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;text-align:left;background:var(--panel);border:1px solid var(--hairline);border-radius:4px;padding:8px 12px;color:var(--text);font-family:'Space Grotesk';font-size:.92rem;cursor:pointer}
+.fa-card img{width:44px;height:44px;object-fit:cover;border-radius:3px;flex:0 0 auto}
+.fa-card-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fa-card-b span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#faList .name-it{color:var(--tungsten);border-color:rgba(232,135,58,.55)}
+.fa-go{color:var(--tungsten);font-size:1.4rem}
+#faStatus{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:30}
+#faStatus.ok{background:#1d2a20}#faStatus.err{background:#321c1a}
+#faList .mng-row.off img,#faList .mng-row.off .mng-body > *:not(.mng-actions){opacity:.4}
+#faList .mng-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-family:'Space Grotesk';font-size:.92rem}
+#faList .mng-name.none{color:var(--text-dim)}
+#faList .fa-sub{font-size:.74rem;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#faList .mng-body{gap:5px}
+.fa-savebar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:8px;margin-top:12px;padding:8px;background:#22221f;border:1px solid var(--hairline);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.fa-savebar .mng-btn{flex:1;padding:13px 8px;font-size:.88rem}
+#faPickOverlay{z-index:55}
+.hero-pick.added{border-color:var(--good);box-shadow:inset 0 0 0 2px var(--good)}
+.hero-pick.added::after{content:'ON PAGE';position:absolute;left:5px;bottom:5px;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:2px 6px;border-radius:999px;background:var(--good);color:#101410}
 </style>
 </head>
 <body>
@@ -290,6 +314,7 @@ a.text-btn{text-decoration:none;width:fit-content;color:var(--good);border-color
 <div class="tabs">
 <button class="tab active" id="tabUpload" onclick="switchPage('upload')">Upload</button>
 <button class="tab" id="tabManage" onclick="switchPage('manage')">Manage</button>
+<button class="tab" id="tabFineart" onclick="switchPage('fineart')">Fine Art</button>
 </div>
 
 <div id="uploadView">
@@ -358,6 +383,76 @@ Tap the gear &#9881; and enter your API key &amp; secret (they're in your Notes 
 <div id="ttList"></div>
 </div>
 </div><!-- /manageView -->
+
+<div id="fineartView" style="display:none">
+<div class="fa-banner">This tab controls your <b>Fine Art page</b>. Your other galleries aren't touched. <a href="fineart.html" target="_blank" rel="noopener" style="color:var(--tungsten)">Open the page</a></div>
+<div class="status" id="faStatus"></div>
+<div class="keys-note" id="faKeysNote" style="display:none">Saving is locked on this device. Tap the gear &#9881; and enter your API key &amp; secret.</div>
+<div class="fa-cards">
+<button class="fa-card" onclick="faOpenHero()"><img id="faHeroThumb" alt="" hidden/><span class="fa-card-b"><span class="hero-card-label">Opening print</span><span id="faHeroName">&hellip;</span></span><span class="fa-go">&#8250;</span></button>
+<button class="fa-card" onclick="faOpenText()"><span class="fa-card-b"><span class="hero-card-label">Intro &amp; price line</span><span id="faFromName">&hellip;</span></span><span class="fa-go">&#8250;</span></button>
+<button class="fa-card" onclick="faOpenPrices()"><span class="fa-card-b"><span class="hero-card-label">Print price list</span><span id="faPriceName">&hellip;</span></span><span class="fa-go">&#8250;</span></button>
+</div>
+<div class="section-label"><span>Photos <span class="mono" id="faCount"></span></span><span><span class="names-toggle mono" style="color:var(--tungsten)" onclick="faOpenPicker('add')">+ add</span> &nbsp; <span class="names-toggle mono" style="color:var(--tungsten);white-space:nowrap" onclick="faRefresh()">&#8635; refresh</span></span></div>
+<div class="mng-list" id="faList"><div class="mng-empty">loading&hellip;</div></div>
+<div class="fa-savebar" id="faSaveBar" style="display:none">
+<button class="mng-btn" onclick="faCancel()">Cancel</button>
+<button class="mng-btn save-order" id="faSaveBtn" onclick="faSave()">Save fine art page</button>
+</div>
+</div><!-- /fineartView -->
+</div>
+
+<div class="overlay" id="faPickOverlay">
+<h2 id="faPickHead">Add a photo</h2>
+<p id="faPickNote"></p>
+<div class="dial-wrap" id="faPickDialWrap"><div class="dial" id="faPickCats"></div></div>
+<div class="hero-grid" id="faPickGrid"></div>
+<div class="overlay-actions" style="margin-top:18px"><button onclick="faClose('faPickOverlay')">Done</button></div>
+</div>
+
+<div class="overlay" id="faItemOverlay">
+<h2>Name and price</h2>
+<div class="ov-photo"><img id="faItemThumb" alt=""/><span class="ov-name" id="faItemName"></span></div>
+<label class="field-label" for="faItemT">Name</label>
+<input type="text" class="plain" id="faItemT" maxlength="80" placeholder="e.g. Golden Gate" autocomplete="off" oninput="faNameTyped()"/>
+<label class="field-label">Where the name shows</label>
+<div class="seg" id="faNamePos"><button type="button" data-n="">No name</button><button type="button" data-n="under">Under photo</button><button type="button" data-n="on">On photo</button></div>
+<label class="field-label" for="faItemP">Price line</label>
+<input type="text" class="plain" id="faItemP" maxlength="60" autocomplete="off"/>
+<p class="hint" style="font-size:.8rem">Leave the price line empty to use the page's usual one. Shows on the fine art page only.</p>
+<div class="overlay-actions"><button onclick="faClose('faItemOverlay')">Cancel</button><button class="save" id="faItemGo" onclick="faItemDone()">Put it live</button></div>
+</div>
+
+<div class="overlay" id="faHeroOverlay">
+<h2>Opening print</h2>
+<p>The big print at the top of the fine art page.</p>
+<label class="sw" for="faHeroOn"><span>Show an opening print</span><input type="checkbox" id="faHeroOn"/></label>
+<div class="ov-photo"><img id="faHeroImg" alt=""/><button class="mng-btn" onclick="faOpenPicker('hero')">Choose photo</button></div>
+<label class="field-label" for="faHeroT">Title</label>
+<input type="text" class="plain" id="faHeroT" maxlength="80" autocomplete="off"/>
+<label class="field-label" for="faHeroX">Size, edition, details</label>
+<textarea id="faHeroX" maxlength="300" rows="3"></textarea>
+<label class="field-label" for="faHeroP">Price</label>
+<input type="text" class="plain" id="faHeroP" maxlength="60" autocomplete="off"/>
+<div class="overlay-actions"><button onclick="faClose('faHeroOverlay')">Cancel</button><button class="save" onclick="faHeroDone()">Done</button></div>
+</div>
+
+<div class="overlay" id="faTextOverlay">
+<h2>Intro &amp; price line</h2>
+<label class="field-label" for="faIntro">Intro under the Fine Art heading</label>
+<textarea id="faIntro" maxlength="300" rows="4"></textarea>
+<label class="field-label" for="faFrom">Price line under every photo</label>
+<input type="text" class="plain" id="faFrom" maxlength="60" placeholder="From $95" autocomplete="off"/>
+<p class="hint" style="font-size:.8rem">Leave the price line empty to show none.</p>
+<div class="overlay-actions"><button onclick="faClose('faTextOverlay')">Cancel</button><button class="save" onclick="faTextDone()">Done</button></div>
+</div>
+
+<div class="overlay" id="faPricesOverlay">
+<h2>Print price list</h2>
+<p>One size per line, with = before the price. Example: 8 × 10 in = $95</p>
+<div id="faPriceFields"></div>
+<p class="hint warn" id="faPriceErr"></p>
+<div class="overlay-actions"><button onclick="faClose('faPricesOverlay')">Cancel</button><button class="save" onclick="faPricesDone()">Done</button></div>
 </div>
 
 <div class="overlay" id="heroPickerOverlay">
@@ -525,9 +620,11 @@ const ALL_CATEGORIES = [
   {label:'Wildlife', folder:'wildlife'},
   {label:'Landscapes', folder:'landscapes'},
   {label:'Street Photography', folder:'street'},
-  {label:'Travel', folder:'travel'}
+  {label:'Travel', folder:'travel'},
+  // Photos that show on fineart.html and nowhere else on the site
+  {label:'Fine Art page only', folder:'fineart-only', fixed:true}
 ];
-const DEFAULT_VIS = {portraits:'site',family:'site',pets:'site','fine-art':'site',showcase:'site',wildlife:'hidden',landscapes:'hidden',street:'hidden',travel:'hidden'};
+const DEFAULT_VIS = {portraits:'site',family:'site',pets:'site','fine-art':'site',showcase:'site',wildlife:'hidden',landscapes:'hidden',street:'hidden',travel:'hidden','fineart-only':'app'};
 const CONFIG_URL = `https://res.cloudinary.com/${CLOUD_NAME}/raw/upload/portfolio-config.json`;
 let catVis = Object.assign({}, DEFAULT_VIS);
 // Text tiles per category: {portraits:[{id,title,blurb,after,on}], …} — kept in the same config file
@@ -545,7 +642,7 @@ async function loadConfig(){
     const res = await fetch(CONFIG_URL + '?v=' + Date.now(), {cache:'no-store'});
     if(res.ok){
       const cfg = await res.json();
-      (cfg.categories || []).forEach(c => { if(c.folder in catVis) catVis[c.folder] = c.visibility; });
+      (cfg.categories || []).forEach(c => { if(c.folder in catVis && c.folder !== 'fineart-only') catVis[c.folder] = c.visibility; });
       if(cfg.texts && typeof cfg.texts === 'object') siteTexts = cfg.texts;
       if(cfg.covers && typeof cfg.covers === 'object') siteCovers = cfg.covers;
     }
@@ -924,6 +1021,7 @@ async function doUpload(){
     const sectionIds = {'portraits':'portraits','family':'family','pets':'pets','fine-art':'personal','showcase':'showcase','wildlife':'wildlife','landscapes':'landscapes','street':'street','travel':'travel'};
     const vs = document.getElementById('viewSiteBtn');
     vs.href = 'https://liamdevine.ca/#' + (sectionIds[selectedCategory] || '');
+    if(selectedCategory.indexOf('fine') === 0) vs.href = 'https://liamdevine.ca/fineart.html';
     vs.style.display = 'block';
     showSuccess(total);
     resetForm(true);
@@ -1010,7 +1108,7 @@ function renderVisList(){
   box.classList.toggle('locked', !unlocked);
   document.getElementById('visState').textContent = unlocked ? '' : 'enter keys below to unlock';
   box.innerHTML = '';
-  ALL_CATEGORIES.forEach(cat=>{
+  ALL_CATEGORIES.filter(c => !c.fixed).forEach(cat=>{
     const row = document.createElement('div');
     row.className = 'vis-row';
     const lbl = document.createElement('span');
@@ -1060,7 +1158,7 @@ async function saveConfig(){
     const json = JSON.stringify({
       version: 2,
       updated: new Date().toISOString(),
-      categories: ALL_CATEGORIES.map(c => ({label:c.label, folder:c.folder, visibility:catVis[c.folder]})),
+      categories: ALL_CATEGORIES.filter(c => !c.fixed).map(c => ({label:c.label, folder:c.folder, visibility:catVis[c.folder]})),
       texts: siteTexts,
       covers: siteCovers
     });
@@ -1107,6 +1205,7 @@ function saveKeys(){
   applyKeysPanel();
   renderVisList();
   renderManage();
+  if(currentPage === 'fineart') faShow();
 }
 
 // Forget keys needs a deliberate double-tap — one stray touch can't wipe them.
@@ -1137,6 +1236,7 @@ function clearKeys(){
   refreshKeysSummary();
   renderVisList();
   renderManage();
+  if(currentPage === 'fineart') faShow();
 }
 
 // One-time cleanup: the Bluesky feature was removed — wipe any credentials
@@ -1565,6 +1665,9 @@ function switchPage(p){
   document.getElementById('manageView').style.display = p === 'manage' ? 'block' : 'none';
   document.getElementById('tabUpload').classList.toggle('active', p === 'upload');
   document.getElementById('tabManage').classList.toggle('active', p === 'manage');
+  document.getElementById('fineartView').style.display = p === 'fineart' ? 'block' : 'none';
+  document.getElementById('tabFineart').classList.toggle('active', p === 'fineart');
+  if(p === 'fineart'){ faShow(); }
   if(p === 'manage'){ renderManage(); }
 }
 let swipeStartX = null, swipeStartY = null;
@@ -1579,8 +1682,8 @@ document.addEventListener('touchend', (e)=>{
   const dy = e.changedTouches[0].clientY - swipeStartY;
   swipeStartX = null;
   if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5){
-    if(dx < 0 && currentPage === 'upload') switchPage('manage');
-    else if(dx > 0 && currentPage === 'manage') switchPage('upload');
+    const pages = ['upload', 'manage', 'fineart'], to = pages[pages.indexOf(currentPage) + (dx < 0 ? 1 : -1)];
+    if(to) switchPage(to);
   }
 }, {passive:true});
 
@@ -1726,7 +1829,7 @@ function slideRows(list, skipRow, mutate){
 let dragState = null;
 
 function beginDrag(row, clientX, clientY){
-  const list = document.getElementById('mngList');
+  const list = row.parentNode;
   const rows = [...list.children];
   const fromIndex = rows.indexOf(row);
   if(fromIndex < 0) return;
@@ -1735,7 +1838,7 @@ function beginDrag(row, clientX, clientY){
   const rowH = rows.length > 1 ? (slots[1] - slots[0]) : row.offsetHeight;
   const rect = row.getBoundingClientRect();
   dragState = {
-    row, rows, fromIndex, slots, rowH,
+    row, rows, fromIndex, slots, rowH, fa: list.id === 'faList',
     grabDY: clientY - rect.top,        // grip point within the row (viewport)
     minTop: slots[0],
     maxTop: slots[slots.length - 1],
@@ -1790,7 +1893,7 @@ function updateTarget(centerPage){
   if(t !== st.targetIndex){
     st.targetIndex = t;
     applyShifts();
-    if(!st.marked && t !== st.fromIndex){ markOrderDirty(); st.marked = true; }
+    if(!st.marked && t !== st.fromIndex){ if(!st.fa) markOrderDirty(); st.marked = true; }
   }
 }
 
@@ -1837,7 +1940,11 @@ function endDrag(row){
 
   const finish = ()=>{
     rows.forEach(r=>{ r.style.transition=''; r.style.transform=''; r.classList.remove('dragging'); });
-    if(targetIndex !== fromIndex){
+    if(targetIndex !== fromIndex && st.fa){
+      const [f] = faDraft.items.splice(fromIndex, 1);
+      faDraft.items.splice(targetIndex, 0, f);
+      faChanged();
+    } else if(targetIndex !== fromIndex){
       const items = resCache[mngCategory];
       const [m] = items.splice(fromIndex, 1);
       items.splice(targetIndex, 0, m);
@@ -2308,21 +2415,23 @@ async function renameAsset(r, toId){
   form.append('timestamp', ts);
   form.append('api_key', key);
   form.append('signature', sig);
+  const oldId = r.public_id;
+  const kept = x => { faRemap(oldId, x.public_id); return x; };
   const fresh = ()=>({public_id: toId, version: Math.floor(Date.now()/1000), format: r.format});
   let res = null;
   try{ res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/rename`, {method:'POST', body:form}); }
   catch(e){ res = null; }
   if(res){
     const j = await res.json().catch(()=>({}));
-    if(res.ok) return {public_id: j.public_id || toId, version: j.version || fresh().version, format: j.format || r.format};
+    if(res.ok) return kept({public_id: j.public_id || toId, version: j.version || fresh().version, format: j.format || r.format});
     // An earlier attempt may already have done it
-    if(await assetExists(toId, r.format)) return fresh();
+    if(await assetExists(toId, r.format)) return kept(fresh());
     throw new Error(j.error?.message || 'rename failed');
   }
   // Reply lost: give Cloudinary a moment, then look for the new name
   for(const wait of [600, 1200, 2000, 3000, 4000]){
     await new Promise(ok => setTimeout(ok, wait));
-    if(await assetExists(toId, r.format)) return fresh();
+    if(await assetExists(toId, r.format)) return kept(fresh());
   }
   throw new Error("can't reach Cloudinary \u2014 check connection and tap refresh");
 }
@@ -2513,6 +2622,293 @@ async function doDestroy(){
   }catch(err){
     showMngStatus('err', 'REMOVE FAILED: ' + String(err.message || '').slice(0,60));
   }
+}
+
+// ===== FINE ART PAGE =====
+// Everything on fineart.html is set here and saved in its own file,
+// fineart-config.json. The homepage's Fine Art preview follows it too.
+// How the page looks until the Fine Art tab saves something
+const FA_DEFAULTS = {
+  version: 1,
+  intro: 'Signed archival prints on fine art paper or canvas, made to order, from 8×10 to large format. Shipped across Canada.',
+  from: 'From $95',
+  hero: {on: true, id: 'portfolio/fine-art/print-2-2', title: 'Fog Tree', text: 'Canvas, 60 × 72 in.\nLimited edition of 25, signed and numbered.', price: '$3,950'},
+  items: [{id: 'portfolio/fine-art/print-2-2', t: 'Fog Tree', p: 'Limited edition'}],
+  prices: [
+    {h: 'Fine art paper', sub: 'Cotton rag paper, unframed', rows: [['8 × 10 in', '$95'], ['12 × 18 in', '$225'], ['16 × 24 in', '$395'], ['24 × 36 in', '$850'], ['36 × 54 in', '$1,650']]},
+    {h: 'Canvas', sub: 'Gallery wrap, ready to hang', rows: [['16 × 24 in', '$495'], ['20 × 30 in', '$695'], ['24 × 36 in', '$950'], ['30 × 40 in', '$1,300'], ['36 × 54 in', '$1,900'], ['45 × 45 in', '$2,250'], ['60 × 60 in', '$2,950']]},
+    {h: 'Acrylic & statement pieces', sub: 'Large format, made to order', rows: [['Acrylic, 45 × 45 in', 'Quoted'], ['Fog Tree, canvas 60 × 72 in · limited edition of 25, signed and numbered', '$3,950'], ['Other sizes and finishes', 'Ask']]}
+  ]
+};
+const FA_URL = `https://res.cloudinary.com/${CLOUD_NAME}/raw/upload/fineart-config.json`;
+const FA_BASE = ['fine-art', 'fineart-only'];
+let faSaved = null, faDraft = null, faDirty = false, faBusy = false, faLoading = null, faTarget = null, faHeroPick = '', faPickMode = 'add', faPickCat = null;
+const faCopy = o => JSON.parse(JSON.stringify(o));
+const faFolder = id => String(id).split('/').slice(-2)[0];
+const faById = id => (resCache[faFolder(id)] || []).find(r => r.public_id === id);
+const faEl = id => document.getElementById(id);
+function faClose(id){ faEl(id).classList.remove('show'); }
+function faStatus(kind, msg){ const e = faEl('faStatus'); e.className = kind ? 'status show ' + kind : 'status'; e.textContent = msg || ''; }
+
+// Reads what's saved. Only a certain "nothing saved yet" gives the starting
+// set-up; a bad connection throws, so a save can never wipe real settings.
+async function faRead(){
+  const get = u => fetch(u + '?v=' + Date.now(), {cache:'no-store'});
+  let res = null;
+  try{ res = await get(FA_URL); }
+  catch(e){
+    const other = await get(CONFIG_URL).catch(()=>null);
+    if(!other || !other.ok) throw new Error('offline');
+    res = await get(FA_URL).catch(()=>null);
+    if(!res) return faCopy(FA_DEFAULTS);
+  }
+  if(res.status === 404) return faCopy(FA_DEFAULTS);
+  if(!res.ok) throw new Error('unreadable');
+  return Object.assign(faCopy(FA_DEFAULTS), await res.json());
+}
+// Every photo that belongs on the page gets a row, in page order
+function faFill(cfg){
+  const pool = FA_BASE.flatMap(f => resCache[f] || []);
+  const known = new Map((cfg.items || []).map(x => [x.id, x]));
+  const items = cfg.arranged ? (cfg.items || []).filter(x => !resCache[faFolder(x.id)] || faById(x.id)) : [];
+  const have = new Set(items.map(x => x.id));
+  pool.forEach(r => { if(!have.has(r.public_id)) items.push(known.get(r.public_id) || {id: r.public_id}); });
+  cfg.items = items;
+  return cfg;
+}
+async function faLoad(){
+  const cfg = await faRead();
+  const folders = [...new Set(FA_BASE.concat((cfg.items || []).map(x => faFolder(x.id))))];
+  await fetchFolder('fine-art');
+  await Promise.all(folders.map(f => fetchFolder(f).catch(()=>{})));   // an extra gallery that won't load never blocks the tab
+  faSaved = faFill(cfg);
+  faDraft = faCopy(faSaved);
+  faDirty = false;
+}
+async function faShow(){
+  faEl('faKeysNote').style.display = hasKeys() ? 'none' : 'block';
+  if(!faDraft){
+    if(!faLoading) faLoading = faLoad().finally(()=>{ faLoading = null; });
+    try{ await faLoading; }
+    catch(e){ faEl('faList').innerHTML = '<div class="mng-empty">couldn\'t load \u2014 check connection, then tap refresh</div>'; return; }
+  } else {
+    // photos uploaded, renamed or removed since this tab was last open
+    await Promise.all([...new Set(FA_BASE.concat(faDraft.items.map(x => faFolder(x.id))))].map(f => fetchFolder(f).catch(()=>{})));
+    faDraft.items = faDraft.items.filter(x => !resCache[faFolder(x.id)] || faById(x.id));
+    const was = faDraft.arranged; faDraft.arranged = true; faFill(faDraft); faDraft.arranged = was;
+  }
+  faRender();
+}
+async function faRefresh(){
+  if(faBusy || dragState) return;
+  if(faDirty){ faStatus('err', 'Save or cancel your changes first'); return; }
+  faStatus();
+  const used = faDraft ? faDraft.items.map(x => faFolder(x.id)) : [];
+  FA_BASE.concat(used).forEach(f => { delete resCache[f]; delete nameCache[f]; });
+  faDraft = null;
+  faEl('faList').innerHTML = '<div class="mng-empty">loading\u2026</div>';
+  await faShow();
+}
+function faChanged(){ faDirty = true; faStatus(); faRender(); }
+function faCancel(){ if(faBusy) return; faDraft = faCopy(faSaved); faDirty = false; faStatus(); faShow(); }
+function faTitle(x){ const r = faById(x.id); return x.t || (r && r.d && r.d.t) || ''; }
+let faPos = '';
+function faSetPos(v){ faPos = v; document.querySelectorAll('#faNamePos button').forEach(b => { const on = b.dataset.n === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+document.querySelectorAll('#faNamePos button').forEach(b => { b.onclick = () => faSetPos(b.dataset.n); });
+function faNameTyped(){ const v = faEl('faItemT').value.trim(); if(v && !faPos) faSetPos('under'); else if(!v) faSetPos(''); }
+
+function faRender(){
+  const d = faDraft, unlocked = hasKeys(), h = d.hero || {}, hr = h.id && faById(h.id);
+  faEl('faSaveBar').style.display = faDirty ? 'flex' : 'none';
+  faEl('faHeroName').textContent = h.on && hr ? [h.title || 'Untitled', h.price].filter(Boolean).join(' \u00b7 ') : 'Off';
+  faEl('faHeroThumb').hidden = !(h.on && hr);
+  if(hr) faEl('faHeroThumb').src = mngThumb(hr);
+  faEl('faFromName').textContent = d.from || 'No price line';
+  faEl('faPriceName').textContent = (d.prices || []).map(s => s.h).join(', ');
+  const hidden = d.items.filter(x => x.hide).length;
+  faEl('faCount').textContent = (d.items.length - hidden) + (hidden ? ' + ' + hidden + ' hidden' : '');
+  const list = faEl('faList');
+  list.innerHTML = '';
+  if(!d.items.length){ list.innerHTML = '<div class="mng-empty">no photos yet \u2014 tap + add</div>'; return; }
+  d.items.forEach(x => {
+    const r = faById(x.id);
+    const mk = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; };
+    const row = mk('div', 'mng-row' + (x.hide ? ' off' : ''));
+    const im = mk('img'); if(r) im.src = mngThumb(r); im.alt = ''; im.loading = 'lazy';
+    if(unlocked) attachThumbDrag(im, row);
+    row.appendChild(im);
+    const body = mk('div', 'mng-body'), t = x.n ? faTitle(x) : '';
+    body.appendChild(mk('span', 'mng-name' + (t ? '' : ' none'), t || 'No name showing'));
+    body.appendChild(mk('span', 'fa-sub', x.hide ? 'Hidden from the fine art page' : (x.p || d.from || 'No price line')));
+    const act = mk('div', 'mng-actions');
+    const ed = mk('button', 'mng-btn' + (t ? '' : ' name-it'), t ? 'Edit name' : 'Name it'); ed.disabled = !unlocked || !r; ed.onclick = () => faOpenItem(x);
+    const own = FA_BASE.includes(faFolder(x.id));
+    const hd = mk('button', 'mng-btn', own ? (x.hide ? 'Show' : 'Hide') : 'Take off'); hd.disabled = !unlocked;
+    hd.onclick = () => {
+      if(own){ if(x.hide) delete x.hide; else x.hide = true; }
+      else d.items = d.items.filter(y => y !== x);
+      faChanged();
+    };
+    act.appendChild(ed); act.appendChild(hd); body.appendChild(act); row.appendChild(body);
+    if(unlocked){ const g = mk('span', 'grip'); g.innerHTML = '&#9776;'; attachDrag(g, row); row.appendChild(g); }
+    list.appendChild(row);
+  });
+}
+
+function faReady(){
+  if(!faDraft) return false;
+  if(!hasKeys()){ faStatus('err', 'Enter your keys first (gear, top right)'); return false; }
+  return !faBusy;
+}
+function faOpenItem(x){
+  if(!faReady()) return;
+  faTarget = x;
+  const r = faById(x.id);
+  faEl('faItemThumb').src = mngThumb(r);
+  faEl('faItemName').textContent = r.name;
+  faEl('faItemT').value = faTitle(x);
+  faSetPos(x.n || '');
+  faEl('faItemP').value = x.p || '';
+  faEl('faItemP').placeholder = faDraft.from || 'e.g. $500 framed';
+  faEl('faItemOverlay').classList.add('show');
+}
+// Puts this photo's name and price live straight away. If other changes are
+// waiting, it joins them so nothing half-finished goes out by accident.
+function faItemDone(){
+  const waiting = faDirty;
+  const set = (k, v) => { if(v) faTarget[k] = v; else delete faTarget[k]; };
+  set('t', faEl('faItemT').value.trim()); set('p', faEl('faItemP').value.trim());
+  set('n', faEl('faItemT').value.trim() ? faPos : '');
+  faClose('faItemOverlay'); faChanged();
+  if(waiting) faStatus('busy', 'Added. Tap Save fine art page to put all your changes live.');
+  else faSave();
+}
+function faOpenHero(){
+  if(!faReady()) return;
+  const h = faDraft.hero || {};
+  faHeroPick = h.id || '';
+  faEl('faHeroOn').checked = !!h.on;
+  faEl('faHeroT').value = h.title || ''; faEl('faHeroX').value = h.text || ''; faEl('faHeroP').value = h.price || '';
+  faHeroImg();
+  faEl('faHeroOverlay').classList.add('show');
+}
+function faHeroImg(){ const r = faHeroPick && faById(faHeroPick), i = faEl('faHeroImg'); i.hidden = !r; if(r) i.src = mngThumb(r); }
+function faHeroDone(){
+  faDraft.hero = {on: faEl('faHeroOn').checked, id: faHeroPick, title: faEl('faHeroT').value.trim(), text: faEl('faHeroX').value.trim(), price: faEl('faHeroP').value.trim()};
+  // a photo picked for the top has to be showing on the page
+  const x = faDraft.items.find(y => y.id === faHeroPick);
+  if(x && faDraft.hero.on) delete x.hide;
+  faClose('faHeroOverlay'); faChanged();
+}
+function faOpenText(){
+  if(!faReady()) return;
+  faEl('faIntro').value = faDraft.intro || ''; faEl('faFrom').value = faDraft.from || '';
+  faEl('faTextOverlay').classList.add('show');
+}
+function faTextDone(){ faDraft.intro = faEl('faIntro').value.trim(); faDraft.from = faEl('faFrom').value.trim(); faClose('faTextOverlay'); faChanged(); }
+
+function faOpenPrices(){
+  if(!faReady()) return;
+  const box = faEl('faPriceFields'); box.innerHTML = ''; faEl('faPriceErr').textContent = '';
+  (faDraft.prices || []).forEach((s, i) => {
+    const l = document.createElement('label'); l.className = 'field-label'; l.htmlFor = 'faPr' + i; l.textContent = s.h;
+    const a = document.createElement('textarea'); a.id = 'faPr' + i; a.rows = s.rows.length + 1; a.value = s.rows.map(r => r[0] + ' = ' + r[1]).join('\n');
+    box.appendChild(l); box.appendChild(a);
+  });
+  faEl('faPricesOverlay').classList.add('show');
+}
+function faPricesDone(){
+  let bad = '';
+  const next = faDraft.prices.map((s, i) => {
+    const rows = [];
+    faEl('faPr' + i).value.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+      const k = l.lastIndexOf('='), a = l.slice(0, k).trim(), b = l.slice(k + 1).trim();
+      if(k < 1 || !a || !b) bad = bad || l; else rows.push([a, b]);
+    });
+    return {h: s.h, sub: s.sub, rows};
+  });
+  if(bad){ faEl('faPriceErr').textContent = 'This line needs a size, then =, then a price: ' + bad; return; }
+  faDraft.prices = next; faClose('faPricesOverlay'); faChanged();
+}
+
+// Picker: add a photo from any gallery (it stays in its own gallery too),
+// or choose the opening print from what's on the page
+function faOpenPicker(mode){
+  if(!faReady()) return;
+  faPickMode = mode;
+  faEl('faPickHead').textContent = mode === 'hero' ? 'Choose the opening print' : 'Add photos';
+  faEl('faPickNote').textContent = mode === 'hero' ? 'Tap one of the photos on the fine art page.' : 'Tap a photo to put it on the fine art page. It stays in its own gallery too. For a brand new photo, use Upload and pick \u201cFine Art page only\u201d.';
+  faEl('faPickDialWrap').style.display = mode === 'hero' ? 'none' : '';
+  if(!faPickCat) faPickCat = (ALL_CATEGORIES.find(c => !FA_BASE.includes(c.folder)) || {}).folder;
+  faEl('faPickOverlay').classList.add('show');
+  faPickRender();
+}
+async function faPickRender(){
+  const dial = faEl('faPickCats'), grid = faEl('faPickGrid'), mode = faPickMode, want = faPickCat;
+  dial.innerHTML = '';
+  ALL_CATEGORIES.filter(c => !FA_BASE.includes(c.folder)).forEach(c => {
+    const b = document.createElement('div'); b.className = 'dial-item' + (c.folder === want ? ' selected' : ''); b.textContent = c.label;
+    b.onclick = () => { faPickCat = c.folder; faPickRender(); }; dial.appendChild(b);
+  });
+  let items;
+  if(mode === 'hero') items = faDraft.items.map(x => faById(x.id)).filter(Boolean);
+  else {
+    if(!resCache[want]) grid.innerHTML = '<div class="mng-empty">loading\u2026</div>';
+    try{ items = await fetchFolder(want); }catch(e){ grid.innerHTML = '<div class="mng-empty">couldn\'t load \u2014 check connection</div>'; return; }
+    if(faPickCat !== want || faPickMode !== mode) return;
+  }
+  grid.innerHTML = '';
+  if(!items.length){ grid.innerHTML = '<div class="mng-empty">no photos in this category</div>'; return; }
+  items.forEach(r => {
+    const on = mode === 'hero' ? r.public_id === faHeroPick : faDraft.items.some(x => x.id === r.public_id);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hero-pick' + (on ? (mode === 'hero' ? ' current' : ' added') : '');
+    b.setAttribute('aria-label', r.name);
+    const im = document.createElement('img'); im.src = mngThumb(r).replace('w_120,h_120', 'w_300,h_300'); im.alt = ''; im.loading = 'lazy'; b.appendChild(im);
+    b.onclick = () => {
+      if(mode === 'hero'){ faHeroPick = r.public_id; faHeroImg(); faClose('faPickOverlay'); return; }
+      if(on) faDraft.items = faDraft.items.filter(x => x.id !== r.public_id); else faDraft.items.push({id: r.public_id});
+      faChanged(); faPickRender();
+    };
+    grid.appendChild(b);
+  });
+}
+
+async function faWrite(cfg){
+  const {key, secret} = getKeys();
+  const ts = Math.floor(Date.now()/1000);
+  const sig = await sha1hex(`invalidate=true&overwrite=true&public_id=fineart-config.json&timestamp=${ts}${secret}`);
+  const form = new FormData();
+  form.append('file', new Blob([JSON.stringify(cfg)], {type:'application/json'}));
+  form.append('public_id', 'fineart-config.json');
+  form.append('overwrite', 'true');
+  form.append('invalidate', 'true');
+  form.append('timestamp', ts);
+  form.append('api_key', key);
+  form.append('signature', sig);
+  const res = await cloudFetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/raw/upload`, {method:'POST', body:form});
+  if(!res.ok){ const j = await res.json().catch(()=>({})); throw new Error(j.error?.message || 'save failed'); }
+}
+async function faSave(){
+  if(!faReady() || dragState) return;
+  faBusy = true; faEl('faSaveBtn').disabled = true; faEl('faSaveBtn').textContent = 'Saving\u2026';
+  try{
+    const next = Object.assign(faCopy(faDraft), {version: 1, arranged: true, updated: new Date().toISOString()});
+    await faWrite(next);
+    faSaved = next; faDraft = faCopy(next); faDirty = false;
+    faStatus('ok', 'FINE ART PAGE SAVED \u2014 live in a couple minutes');
+  }catch(e){ faStatus('err', 'NOT SAVED \u2014 ' + String(e.message || '').slice(0, 70)); }
+  faBusy = false; faEl('faSaveBtn').disabled = false; faEl('faSaveBtn').textContent = 'Save fine art page';
+  faRender();
+}
+// A photo renamed or moved in Manage keeps its place, title and price here
+async function faRemap(from, to){
+  if(from === to) return;
+  try{
+    const swap = c => { let hit = false; (c.items || []).forEach(x => { if(x.id === from){ x.id = to; hit = true; } }); if(c.hero && c.hero.id === from){ c.hero.id = to; hit = true; } return hit; };
+    if(faDraft) swap(faDraft);
+    const cfg = faSaved || await faRead();
+    if(swap(cfg)) await faWrite(cfg);
+  }catch(e){ console.error('fine art page: could not follow a rename', e); }
 }
 
 function tickClock(){

@@ -257,6 +257,8 @@ footer.foot b{font-family:var(--serif);font-weight:400;font-size:20px;color:var(
 @media(max-width:560px){.pp-grid{grid-template-columns:1fr;gap:32px}}
 </style>
 <script>
+// Fine Art has its own page now; old links and QR codes still land in the right place
+if(new URLSearchParams(location.search).get('c') === 'fine-art') location.replace('fineart.html');
 // GoatCounter: count each gallery as its own page (/gallery/portraits …)
 window.goatcounter = {path: function(p){ var c = new URLSearchParams(location.search).get('c'); return c ? '/gallery/' + c.replace(/[^a-z-]/g, '') : p; }};
 </script>
@@ -379,7 +381,7 @@ if(!location.hash) window.scrollTo(0, 0);
 const $ = (s, el) => (el || document).querySelector(s);
 function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
 function dec(v){ if(!v) return ''; try{ return decodeURIComponent(v); }catch(e){ return String(v); } }
-function galleryHref(folder){ return 'gallery.html?c=' + encodeURIComponent(folder); }
+function galleryHref(folder){ return folder === 'fine-art' ? 'fineart.html' : 'gallery.html?c=' + encodeURIComponent(folder); }
 
 function humanName(name){
   const w = String(name || '').replace(/[-_]+/g, ' ').trim();
