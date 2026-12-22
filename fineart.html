@@ -146,7 +146,7 @@ body.locked{overflow:hidden}
 .sett{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px;font-weight:300;color:var(--muted)}.sett b{font-family:var(--serif);font-size:21px;font-weight:400;color:var(--paper)}
 @media(max-width:1000px){.setg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.setg{grid-template-columns:minmax(0,1fr);gap:32px}}
 .full:empty{display:none}.full{background:#232327;padding:11px 16px 3px;font-size:16px;line-height:1.35}.full p{margin:0;color:var(--paper)}.pv .full button{min-height:42px;padding:0;border:0;background:none;color:var(--gold);font-family:var(--sans);font-size:16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.where.fin{margin-bottom:16px}.where.fin button{padding:7px 8px 8px;line-height:1.25}.where.fin small{display:block;font-size:15px;opacity:.78}.big .szs{margin-top:14px}.where.fin button[aria-pressed=true]{background:var(--paper)}
+.where.fin{margin-bottom:16px}.where.fin button{padding:7px 8px 8px;line-height:1.25}.where.fin small{display:block;font-size:15px;opacity:.78}.big .szs{margin-top:14px}.where.fin button[aria-pressed=true],.where.mode button[aria-pressed=true]{background:var(--paper)}
 .where button:hover{background:#1d1d20}
 .where button[aria-pressed=true]{background:var(--gold);color:var(--ink);font-weight:400}
 .pr{position:absolute;left:50%;transform:translate(-50%,0);transition:width .5s cubic-bezier(.3,.8,.3,1),height .5s cubic-bezier(.3,.8,.3,1),bottom .5s cubic-bezier(.3,.8,.3,1);box-shadow:0 2px 3px rgba(20,14,8,.35),0 14px 22px -6px rgba(20,14,8,.45),0 34px 50px -18px rgba(20,14,8,.4)}
@@ -672,10 +672,21 @@ function roomBar(box, change){
     if(what){ const b = el('button', '', link); b.type = 'button'; b.onclick = go || gallery; full.appendChild(el('p', '', text)); full.appendChild(b); }
   };
 }
+// Single print, or the set it belongs to: always their choice
+function modeBar(box, s, one, go){
+  const m = el('div', 'where mode'); m.setAttribute('role', 'group'); m.setAttribute('aria-label', 'One print or a set');
+  [['Single print', one], [s.ps.length === 2 ? 'Pair' : 'Set of three', !one]].forEach(([t, on]) => {
+    const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', on);
+    b.onclick = () => { if(on) return; go(); const x = document.querySelector('.mode [aria-pressed=true]'); if(x) x.focus({preventScroll: true}); };
+    m.appendChild(b);
+  });
+  box.appendChild(m);
+}
 function drawSet(){
   const s = PV.set, box = $id('panel'); box.innerHTML = '';
   box.appendChild(el('h2', '', s.name));
   const note = roomBar(box, () => { setTall(s, PV.tall, PV.opt.fin); update(); });
+  modeBar(box, s, false, () => openPrint(PV.from != null ? PV.from : PHOTOS.findIndex(p => p.public_id === s.ps[0].public_id)));
   const now = el('div', 'now'); now.setAttribute('aria-live', 'polite'); box.appendChild(now);
   const d = el('div', 'big'), f = el('div', 'where fin'), fins = []; f.setAttribute('role', 'group'); f.setAttribute('aria-label', 'Finish');
   Object.keys(FINISH).forEach(k => {
@@ -700,8 +711,7 @@ function drawSet(){
   };
   update();
   const acts = el('div', 'acts'), a = el('button', 'b2', 'Order this ' + (s.ps.length === 2 ? 'pair' : 'set')); a.type = 'button'; a.onclick = () => orderSet(PV.opt); acts.appendChild(a);
-  if(PV.from != null){ const b = el('button', 'b2 line', 'Just the one print'); b.type = 'button'; b.onclick = () => openPrint(PV.from); acts.appendChild(b); }
-  else { const b = el('button', 'b2 line', 'Next set'); b.type = 'button'; b.onclick = () => stepPrint(1); acts.appendChild(b); }
+  const nx = el('button', 'b2 line', 'Next set'); nx.type = 'button'; nx.onclick = () => stepPrint(1); acts.appendChild(nx);
   box.appendChild(acts);
   box.appendChild(el('p', 'fineprint', 'Every print keeps its own shape and they all hang at one height. Sizes in inches. I’ll confirm sizes, finish and price with you before anything is printed.'));
 }
@@ -715,12 +725,11 @@ function drawPanel(){
     const o = PV.opt;
     now.appendChild(document.createTextNode(o.price)); now.appendChild(el('small', '', o.label + ', ' + o.say));
   };
-  const mates = setOf(p);
+  const mates = PV.opt.long && setOf(p);
+  if(mates) modeBar(box, mates, true, () => openSet(mates, PV.i));
   const tell = () => {
     const o = PV.opt; if(!o.long) return;
-    const [w, h] = realSize(p, o), wide = o.fin === 'framed' ? frameSize(w, h)[0] : w;
     if(PV.max < BIG_MAX && o.long >= PV.max) note('max', 'That’s as big as this wall can go.', 'See it bigger in the Gallery');
-    else if(mates && wide < 30) note('small', 'A bit small for this wall?', 'See it in a ' + howMany(mates), () => openSet(mates, PV.i));
     else note('');
   };
   const btns = [];
