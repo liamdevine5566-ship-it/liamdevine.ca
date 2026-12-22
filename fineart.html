@@ -140,14 +140,29 @@ body.locked{overflow:hidden}
 .szs button{min-height:44px;padding:0 13px;background:transparent;border:1px solid #45433f;color:var(--paper);font-family:var(--sans);font-size:16px;cursor:pointer}
 .szs button:hover{border-color:var(--paper)}
 .szs button[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.big .ttl{color:var(--soft);margin-bottom:8px}
+.wh{display:flex;align-items:flex-end;gap:10px}
+.wh label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);justify-content:flex-start;align-items:stretch}
+.wh input{width:100%;height:50px;padding:0 12px;background:#17171a;border:1px solid #5a5751;color:var(--paper);font-family:var(--serif);font-size:22px;border-radius:0;-moz-appearance:textfield}
+.wh input::-webkit-outer-spin-button,.wh input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.wh input:focus{outline:2px solid var(--gold);outline-offset:0}
+.wh i{font-style:normal;padding-bottom:11px;color:var(--muted)}
+.big .rng{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.big .rng::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--gold) var(--at,30%),#45433f var(--at,30%))}
+.big .rng::-moz-range-track{height:3px;background:#45433f}.big .rng::-moz-range-progress{height:3px;background:var(--gold)}
+.big .rng::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-13.5px;border-radius:50%;background:var(--paper);border:0}
+.big .rng::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--paper);border:0}
+.big .rng:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.big .ends{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:-4px}
+.pr.drag{transition:none}
 .panel .acts{display:flex;flex-direction:column;gap:10px}
 .panel .fineprint{margin:0;font-size:15px;color:var(--muted)}
 @media(max-width:900px){
   .pv.show{grid-template-columns:minmax(0,1fr);grid-template-rows:47vh minmax(0,1fr);grid-template-rows:47svh minmax(0,1fr)}
-  .panel{padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));gap:16px}
+  .panel{padding:20px 20px 0;gap:16px}.panel .fineprint{padding-bottom:20px}
   .panel h2{font-size:30px}.panel .now{font-size:28px}
-  .szs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}.szs::-webkit-scrollbar{display:none}.szs button{flex:none}
-  .panel .acts{flex-direction:row;position:sticky;bottom:0;background:var(--ink);padding-top:8px}.panel .acts .b2{flex:1;padding:0 10px}
+  .szs{gap:7px}.szs button{padding:0 11px}
+  .panel .acts{flex-direction:row;position:sticky;bottom:0;z-index:2;background:var(--ink);padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px))}.panel .acts .b2{flex:1;padding:0 10px}
 }
 
 /* ---- sizes and prices ---- */
@@ -461,12 +476,28 @@ function optionsFor(p){
   }));
   return out;
 }
+// Any size: the photo's own proportions, up to 10 feet on the long side
+const BIG_MIN = 10, BIG_MAX = 120;
+function customSize(p, long){
+  const q = p.w / p.h, a = Math.round(q >= 1 ? long : long * q), b = Math.round(q >= 1 ? long / q : long);
+  return {group: 'Custom size', label: a + ' × ' + b + ' in', a, b, long, price: 'I’ll quote it', paper: false};
+}
+// The size the photo really takes up, in inches
+function realSize(p, o){
+  const q = p.w / p.h;
+  if(o.long) return q >= 1 ? [o.long, o.long / q] : [o.long * q, o.long];
+  const long = Math.max(o.a, o.b), short = Math.min(o.a, o.b);
+  let w = q >= 1 ? long : short, h = q >= 1 ? short : long;
+  if(q > w / h) h = w / q; else w = h * q;
+  return [w, h];
+}
 function openPrint(i){
   const again = PV.on;
   PV.i = i; PV.on = true;
   const p = PHOTOS[i], opts = optionsFor(p);
   // keep the size someone picked while they flick through photos
-  const same = PV.opt && opts.find(o => o.group === PV.opt.group && o.label === PV.opt.label);
+  const custom = PV.opt && PV.opt.long && opts.length > 1 ? customSize(p, PV.opt.long) : null;
+  const same = custom || PV.opt && opts.find(o => o.group === PV.opt.group && o.label === PV.opt.label);
   PV.opt = same || opts.find(o => !o.paper && Math.max(o.a, o.b) === 36) || opts[Math.floor(opts.length / 2)] || null;
   $id('prImg').src = imgUrl(p, 1400); $id('prImg').alt = p.alt;
   $id('pv').classList.add('show'); document.body.classList.add('locked');
@@ -487,40 +518,68 @@ function drawPanel(opts){
     now.appendChild(document.createTextNode(o.price)); now.appendChild(el('small', '', o.label + ', ' + o.group.toLowerCase()));
   };
   const btns = [];
+  let slider = null, wBox = null, hBox = null;
+  const place = typing => {
+    if(!slider) return;
+    const [w, h] = realSize(p, PV.opt), L = Math.max(w, h);
+    slider.value = L; slider.style.setProperty('--at', (Math.min(1, Math.max(0, (L - BIG_MIN) / (BIG_MAX - BIG_MIN))) * 100) + '%');
+    slider.setAttribute('aria-valuetext', Math.round(w) + ' by ' + Math.round(h) + ' inches');
+    if(typing !== wBox) wBox.value = Math.round(w);
+    if(typing !== hBox) hBox.value = Math.round(h);
+  };
+  if(opts.length > 1){
+    const d = el('div', 'big');
+    d.appendChild(el('div', 'ttl', 'Type any size, in inches'));
+    const wh = el('div', 'wh'), q = p.w / p.h;
+    const field = (name, id, toLong) => {
+      const l = el('label', '', name), n = el('input');
+      n.type = 'number'; n.inputMode = 'numeric'; n.id = id; n.min = 1; n.max = BIG_MAX; l.htmlFor = id;
+      // the other side follows, so the photo always keeps its shape
+      n.oninput = () => { const v = parseFloat(n.value); if(!(v > 0)) return; const L = toLong(v); if(L < 4) return; PV.opt = customSize(p, Math.min(BIG_MAX, L)); press(); show(); place(n); hang(); };
+      n.onfocus = () => n.select();
+      n.onblur = () => place();
+      n.onkeydown = e => { if(e.key === 'Enter') n.blur(); };
+      l.appendChild(n); wh.appendChild(l); return n;
+    };
+    wBox = field('Width', 'bigW', v => q >= 1 ? v : v / q); wh.appendChild(el('i', '', '×')); hBox = field('Height', 'bigH', v => q >= 1 ? v * q : v);
+    d.appendChild(wh);
+    slider = el('input'); slider.type = 'range'; slider.className = 'rng'; slider.setAttribute('aria-label', 'Print size'); slider.id = 'bigRange'; slider.min = BIG_MIN; slider.max = BIG_MAX; slider.step = 1;
+    slider.oninput = () => { PV.opt = customSize(p, +slider.value); $id('pr').classList.add('drag'); press(); show(); place(); hang(); };
+    slider.onchange = () => $id('pr').classList.remove('drag');
+    const ends = el('div', 'ends'); ends.appendChild(el('span', '', 'Small')); ends.appendChild(el('span', '', '10 feet'));
+    d.appendChild(slider); d.appendChild(ends); box.appendChild(d);
+  }
   [...new Set(opts.map(o => o.group))].forEach(g => {
     const set = el('fieldset', 'grp'); set.appendChild(el('legend', '', g));
     const line = el('div', 'szs');
     opts.filter(o => o.group === g).forEach(o => {
       const b = el('button', '', o.label.replace(/\s*in$/, '')); b.type = 'button'; b.setAttribute('aria-label', o.label + ', ' + g + ', ' + o.price);
-      b.onclick = () => { PV.opt = o; press(); show(); hang(); };
+      b.onclick = () => { PV.opt = o; $id('pr').classList.remove('drag'); press(); show(); place(); hang(); };
       btns.push([b, o]); line.appendChild(b);
     });
     set.appendChild(line); box.appendChild(set);
   });
   const press = () => btns.forEach(([b, o]) => b.setAttribute('aria-pressed', o === PV.opt));
-  press(); show();
+  press(); show(); place();
   const acts = el('div', 'acts');
   const a = el('button', 'b2', 'Order this print'); a.type = 'button'; a.onclick = () => { openChoice = PV.opt; orderThis(p); };
   const f = el('button', 'b2 line', 'View full screen'); f.type = 'button'; f.onclick = () => openLightbox(PHOTOS, PV.i, q => { openChoice = PV.opt; orderThis(q); });
   acts.appendChild(a); acts.appendChild(f); box.appendChild(acts);
-  box.appendChild(el('p', 'fineprint', 'Sizes in inches. Final proportions follow the photograph, and I’ll confirm them with you before printing.'));
+  box.appendChild(el('p', 'fineprint', 'Sizes in inches, and they follow the shape of the photograph. I’ll confirm the size, finish and price with you before anything is printed, and tell you honestly if a photo won’t hold up that big.'));
 }
 // Everything in the room is placed in real inches, then scaled to the screen
 function hang(){
   const room = $id('room'), W = room.clientWidth, H = room.clientHeight, p = PHOTOS[PV.i];
   if(!W || !H) return;
-  const o = PV.opt || {a: 24, b: 36, paper: false}, r = p.w / p.h;
-  const long = Math.max(o.a, o.b), short = Math.min(o.a, o.b);
-  let bw = r >= 1 ? long : short, bh = r >= 1 ? short : long;       // size turned to suit the photo
-  if(r > bw / bh) bh = bw / r; else bw = bh * r;                    // photo kept whole inside it
-  const floorIn = 13, seen = Math.max(108, 0);                       // 9 ft of wall above the floor
-  const k = Math.min(H / (seen + floorIn), W / 84);                  // pixels per inch
+  const o = PV.opt || {a: 24, b: 36, paper: false}, [bw, bh] = realSize(p, o);
+  const floorIn = 13, seen = Math.max(108, 24 + bh + 9);             // 9 ft of wall, or more for a giant
+  const k = Math.min(H / (seen + floorIn), W / Math.max(84, bw + 16)); // pixels per inch: the room steps back as prints grow
   const fl = floorIn * k;
   $id('floor').style.height = fl + 'px'; $id('floor').style.setProperty('--skirt', 4 * k + 'px');
   const be = $id('bench'); be.style.width = 60 * k + 'px'; be.style.height = 17 * k + 'px'; be.style.bottom = fl - 5 * k + 'px';
   const pr = $id('pr'), m = o.paper ? 1 : 0;                         // paper prints show a 1 inch border
   const centre = Math.max(62, 24 + bh / 2);                          // hung at eye level, clear of the bench
-  pr.className = 'pr' + (o.paper ? ' paper' : '');
+  pr.classList.toggle('paper', !!o.paper);
   pr.style.padding = m * k + 'px';
   pr.style.width = bw * k + 'px'; pr.style.height = bh * k + 'px';
   pr.style.bottom = fl + (centre - bh / 2) * k + 'px';
@@ -529,10 +588,11 @@ window.addEventListener('popstate', () => { if(PV.on && lb.style.display !== 'fl
 document.addEventListener('keydown', e => {
   if(!PV.on || lb.style.display === 'flex') return;
   if(e.key === 'Escape') closePrint();
+  if(e.target.tagName === 'INPUT' && e.key !== 'Tab') return;
   if(e.key === 'ArrowRight') stepPrint(1);
   if(e.key === 'ArrowLeft') stepPrint(-1);
   if(e.key === 'Tab'){
-    const f = [...$id('pv').querySelectorAll('button')], a = f[0], z = f[f.length - 1];
+    const f = [...$id('pv').querySelectorAll('button, input')], a = f[0], z = f[f.length - 1];
     if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); }
     else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); }
   }
@@ -773,7 +833,7 @@ function choose(p){
   const link = $id('photoLink'), o = openChoice;
   $id('chosen').hidden = !p; link.disabled = !p; link.value = p ? imgUrl(p, 1600) : '';
   const m = $id('contactMessage');
-  const text = p ? 'Hello Liam,\n\nI’d like to order a print.\n\nPhoto: ' + labelOf(p) + '\n' + (o ? 'Size: ' + o.label + ', ' + o.group + (o.price ? ' (' + o.price + ')' : '') : 'Size: ') + '\n\nPlease let me know about availability and shipping.\n\nThank you.' : '';
+  const text = p ? 'Hello Liam,\n\nI’d like to order a print.\n\nPhoto: ' + labelOf(p) + '\n' + (o ? 'Size: ' + o.label + ', ' + o.group + (o.price ? ' (' + o.price + ')' : '') : 'Size: ') + (o && o.long ? '\nFinish (canvas, paper or acrylic): ' : '') + '\n\nPlease let me know about availability and shipping.\n\nThank you.' : '';
   if(!m.value.trim() || m.value === lastFill){ m.value = text; lastFill = text; }   // never overwrite what a visitor typed
   $id('contactSubject').value = p ? 'Fine Art Print Order' : 'Fine Art Question';
   if(p){ $id('chosenImg').src = imgUrl(p, 300); $id('chosenImg').alt = p.alt; $id('chosenName').textContent = labelOf(p); $id('chosenSize').textContent = o ? o.label + ', ' + o.group.toLowerCase() : ''; }
