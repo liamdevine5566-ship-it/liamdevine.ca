@@ -120,26 +120,35 @@ body.locked{overflow:hidden}
 .floor{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#6f5a45,#4d3d2f)}
 .floor::before{content:'';position:absolute;left:0;right:0;top:0;transform:translateY(-100%);height:var(--skirt,8px);background:#e6e3dd;box-shadow:0 1px 0 rgba(0,0,0,.25)}
 .floor::after{content:'';position:absolute;inset:0;background:radial-gradient(50% 120% at 50% 0,rgba(255,238,210,.28),rgba(0,0,0,0))}
-.room.living{background:linear-gradient(180deg,#bfb3a1 0%,#d6cbba 55%,#c9bda9 100%)}
-.room.living::before{background:radial-gradient(34% 40% at 82% 46%,rgba(255,224,168,.6),rgba(255,224,168,0) 72%),radial-gradient(60% 60% at 44% 30%,rgba(255,250,238,.55),rgba(255,250,238,0) 72%),linear-gradient(90deg,rgba(50,38,24,.25),rgba(50,38,24,0) 24%)}
-.room.living .floor{background:linear-gradient(180deg,#8d6b49,#5f452d)}
-.room.cafe{background:#2a1d17}.room.cafe::before,.room.cafe .floor,.room.cafe .furn{display:none}
+.room.cafe{background:#2a1d17}.room.living{background:#d9d5cd}.room.real::before,.room.real .floor,.room.real .furn{display:none}
 .shot,.front{display:none;position:absolute;left:0;top:0;max-width:none;pointer-events:none}
-.room.cafe .shot,.room.cafe .front{display:block}
+.room.real .shot,.room.cafe .front{display:block}
+.tint{display:none;position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:multiply;transition:background-color .5s;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.room.living .tint{display:block}
+#tCouch{background-color:#fff;-webkit-mask-image:url(images/room/living-couch.webp);mask-image:url(images/room/living-couch.webp)}
+#tPillow{background-color:#d6a048;-webkit-mask-image:url(images/room/living-pillows.webp);mask-image:url(images/room/living-pillows.webp)}
+.sofas{display:none;position:absolute;z-index:3;right:12px;top:max(12px,env(safe-area-inset-top,0px));align-items:center;padding:0 6px 0 14px;background:rgba(11,11,12,.62);color:#fff;font-size:15px}
+.room.living .sofas{display:flex}.sofas em{display:none;font-style:normal}
+.pv .sofas button{width:40px;height:46px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.sofas button i{width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.55)}
+.sofas button[aria-pressed=true] i{box-shadow:0 0 0 2px #0b0b0c,0 0 0 4px var(--gold)}
 .furn{position:absolute;left:50%;pointer-events:none}
 .furn svg{display:none;width:100%;height:100%;overflow:visible}
-.room.gallery .f-gallery,.room.living .f-living{display:block}
+.room.gallery .f-gallery{display:block}
 .room.cafe .pr{box-shadow:0 2px 3px rgba(0,0,0,.5),0 16px 26px -6px rgba(0,0,0,.6),0 36px 50px -18px rgba(0,0,0,.55)}
 .where{display:flex;gap:0;border:1px solid #5a5751}
 .where button{flex:1;min-height:46px;padding:0 8px;border:0;border-left:1px solid #5a5751;background:transparent;color:var(--paper);font-family:var(--sans);font-size:16px;white-space:nowrap;cursor:pointer}
 .where button:first-child{border-left:0}
-.where.fin{margin-bottom:16px}.where.fin button[aria-pressed=true]{background:var(--paper)}
+.where.fin{margin-bottom:16px}.where.fin button{padding:7px 8px 8px;line-height:1.25}.where.fin small{display:block;font-size:15px;opacity:.78}.big .szs{margin-top:14px}.where.fin button[aria-pressed=true]{background:var(--paper)}
 .where button:hover{background:#1d1d20}
 .where button[aria-pressed=true]{background:var(--gold);color:var(--ink);font-weight:400}
 .pr{position:absolute;left:50%;transform:translate(-50%,0);transition:width .5s cubic-bezier(.3,.8,.3,1),height .5s cubic-bezier(.3,.8,.3,1),bottom .5s cubic-bezier(.3,.8,.3,1);box-shadow:0 2px 3px rgba(20,14,8,.35),0 14px 22px -6px rgba(20,14,8,.45),0 34px 50px -18px rgba(20,14,8,.4)}
 .pr img{display:block;width:100%;height:100%;object-fit:fill}
 .pr.paper{background:#fbfaf7;box-shadow:0 1px 2px rgba(20,14,8,.4),0 6px 12px -4px rgba(20,14,8,.35)}
 .room.cafe .pr::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--bx,80%) var(--by,20%),rgba(255,176,84,.26),rgba(255,176,84,0) var(--br,40%)),rgba(60,28,8,.07)}
+.pr.framed{background:#f7f5f0;border:0 solid #17161a;box-shadow:0 2px 3px rgba(20,14,8,.4),0 12px 20px -5px rgba(20,14,8,.5),0 28px 40px -16px rgba(20,14,8,.45)}
+.pr.framed::before{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 2px 5px rgba(20,14,8,.3)}
+.pr.framed img{box-shadow:0 0 0 1px rgba(0,0,0,.14)}
 .scale{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:2;white-space:nowrap;padding:2px 12px;font-size:14px;color:#fff8ec;background:rgba(20,15,10,.62)}
 .pv button.rnd{position:absolute;z-index:3;width:48px;height:48px;border:0;border-radius:50%;background:rgba(11,11,12,.62);color:#fff;font-size:20px;cursor:pointer;line-height:1}
 .pv button.rnd:hover{background:var(--ink)}
@@ -175,6 +184,7 @@ body.locked{overflow:hidden}
 @media(max-width:900px){
   .pv.show{grid-template-columns:minmax(0,1fr);grid-template-rows:40vh minmax(0,1fr);grid-template-rows:40svh minmax(0,1fr)}
   .panel{padding:14px 20px 0;gap:11px}.where button{min-height:44px}.where.fin{margin-bottom:9px}.big .ttl{display:none}.wh label{flex-direction:row;align-items:center;gap:8px}.wh input{height:44px;min-width:0}.wh i{padding-bottom:9px}.now{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.panel .now small{margin:0}.panel .fineprint{padding-bottom:20px}
+  .sofas{top:auto;bottom:0;left:0;right:0;justify-content:center;padding:0 4px}.pv .sofas button{width:42px;height:44px}.sofas span{margin-right:4px}.sofas em{display:inline}.room.living .scale{display:none}
   .panel h2{font-size:26px}.panel .now{font-size:26px}
   .szs{gap:7px}.szs button{padding:0 11px}
   .panel .acts{flex-direction:row;position:sticky;bottom:0;z-index:2;background:var(--ink);padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px))}.panel .acts .b2{flex:1;padding:0 10px}
@@ -183,14 +193,15 @@ body.locked{overflow:hidden}
 /* ---- sizes and prices ---- */
 .sizes{padding-block:130px 40px}
 .sizes h2,.contact-h{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(40px,4.6vw,72px);line-height:1.02}
-.pp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:60px;margin-top:44px}
+.pp-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:80px;margin-top:44px;align-items:start}
+.pt{width:100%;border-collapse:collapse}.pt th,.pt td{text-align:left;font-weight:300;padding:12px 10px 12px 0;border-bottom:1px solid var(--line-2);vertical-align:bottom}.pt thead th{font-size:20px;font-weight:400}.pt thead small{display:block;font-size:15px;font-weight:300;color:var(--muted)}.pt td{font-family:var(--serif);font-size:20px;font-weight:400}.pt tbody th{white-space:nowrap}
 .pp h3{margin:0;font-family:var(--serif);font-weight:400;font-size:28px}
 .pp .sub{margin:2px 0 14px;color:var(--muted)}
 .pp ul{list-style:none;margin:0;padding:0}
 .pp li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:11px 0;border-top:1px solid var(--line-2)}
 .pp li b{font-family:var(--serif);font-weight:400;font-size:20px;white-space:nowrap}
 .sizes .notes{margin:30px 0 0;color:var(--muted);max-width:640px}
-@media(max-width:900px){.sizes{padding-block:80px 20px}.pp-grid{grid-template-columns:minmax(0,1fr);gap:44px;margin-top:30px}}
+@media(max-width:900px){.sizes{padding-block:80px 20px}.pp-grid{grid-template-columns:minmax(0,1fr);gap:44px;margin-top:30px}.pt thead th{font-size:16px}.pt thead small{display:none}.pt td{font-size:18px}}
 
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px;align-items:center}
 .band.raised{background:var(--ink-2)}
@@ -270,7 +281,7 @@ window.goatcounter = {path: function(){ return '/gallery/fine-art'; }};
 <section class="sizes fa-wrap" id="sizes">
 <h2>Sizes and prices</h2>
 <div class="pp-grid" id="ppGrid"></div>
-<p class="notes">Signed archival pigment prints, made to order. Prices are per print in Canadian dollars, plus tax and shipping. Framing is quoted on request. Some photographs suit some sizes better than others, so ask and I’ll tell you honestly.</p>
+<p class="notes">Signed archival pigment prints, made to order. Prices are per print in Canadian dollars, plus tax and shipping. Every photograph keeps its own shape, so its sizes can differ a little from the list. Any size is possible, and the price works itself out when you hang a print on the wall. Some photographs suit some sizes better than others, so ask and I’ll tell you honestly.</p>
 </section>
 </main>
 
@@ -311,32 +322,19 @@ window.goatcounter = {path: function(){ return '/gallery/fine-art'; }};
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-label="See this print on a wall">
 <div class="room" id="room">
 <img class="shot" id="shot" alt="">
+<div class="tint" id="tCouch"></div><div class="tint" id="tPillow"></div>
 <div class="floor" id="floor"></div>
 <div class="furn" id="furn" aria-hidden="true">
 <svg width="0" height="0" style="display:block;position:absolute"><defs>
 <radialGradient id="gl"><stop offset="0" stop-color="#ffdf9e" stop-opacity=".85"/><stop offset="1" stop-color="#ffdf9e" stop-opacity="0"/></radialGradient>
-<linearGradient id="sofaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#53616a"/><stop offset="1" stop-color="#3a464e"/></linearGradient>
-<linearGradient id="sofaS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#677780"/><stop offset="1" stop-color="#4a5860"/></linearGradient>
 <linearGradient id="lea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5693a"/><stop offset="1" stop-color="#744524"/></linearGradient>
-<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e3c1"/><stop offset="1" stop-color="#ffd993"/></linearGradient>
 </defs></svg>
 <svg class="f-gallery" viewBox="-80 -110 160 125"><ellipse cx="0" cy="4.900" rx="31" ry="1" fill="#000" opacity=".28"/><path d="M-24.800-5.800-26.400 4.600h1.200l2.600-10.400zM24.800-5.800 26.400 4.600h-1.200l-2.600-10.400z" fill="#2c2119"/><rect x="-30" y="-7.400" width="60" height="2" rx=".3" fill="#3a2b20"/><rect x="-29.400" y="-11.400" width="58.800" height="4.200" rx="1.300" fill="#7d5636"/><rect x="-29.400" y="-11.400" width="58.800" height="1.500" rx=".8" fill="#96683f"/><path d="M-10-11.200v3.900M10-11.200v3.900" stroke="#5b3d26" stroke-width=".25"/></svg>
-<svg class="f-living" viewBox="-80 -110 160 125">
-<path d="M-66 11 -56 3.500H56L66 11z" fill="#d9cdb8"/><path d="M-62.500 10 -54 4.300H54L62.500 10z" fill="none" stroke="#a8937a" stroke-width=".5"/>
-<g transform="translate(6.500 0)"><circle cx="57" cy="-52" r="34" fill="url(#gl)" opacity=".8"/><ellipse cx="57" cy="4" rx="7" ry="1" fill="#2a211a"/><path d="M57-44V3.600" stroke="#2a211a" stroke-width=".9"/><path d="M50.500-60h13l3.500 15h-20z" fill="url(#shade)"/></g>
-<g transform="translate(-6 0)"><ellipse cx="-58" cy="5" rx="8" ry="1.200" fill="#000" opacity=".25"/><g fill="#3f5a3f"><path d="M-58-9C-61-22-70-30-76-33c0 9 7 20 18 24z"/><path d="M-58-9c-1-16-6-30-11-38-4 11 0 28 11 38z" fill="#4c6b4a"/><path d="M-58-9c-3-18 0-36 4-45 7 12 6 32-4 45z"/><path d="M-58-9c2-15 9-27 15-32 1 12-4 26-15 32z" fill="#567852"/><path d="M-58-9c4-9 11-15 18-16-2 9-9 16-18 16z" fill="#35503a"/></g><path d="M-65-11h14l-2 15.500h-10z" fill="#ece6da"/><path d="M-65-11h14l-.4 3h-13.200z" fill="#d5ccbc"/></g>
-<ellipse cx="0" cy="5.400" rx="50.500" ry="1.500" fill="#000" opacity=".3"/>
-<path d="M-42.500 1l-1 4h1.600l1.400-4zM42.500 1l1 4h-1.600l-1.400-4z" fill="#3a281a"/>
-<rect x="-44.500" y="-30" width="89" height="26" rx="4.500" fill="url(#sofaB)"/><path d="M0-29.500V-14" stroke="#2f3a41" stroke-width=".4"/>
-<rect x="-40.500" y="-15" width="40.200" height="9" rx="2.200" fill="url(#sofaS)"/><rect x=".3" y="-15" width="40.200" height="9" rx="2.200" fill="url(#sofaS)"/>
-<rect x="-45.500" y="-6.500" width="91" height="8" rx="1.600" fill="#3a464e"/>
-<rect x="-47.500" y="-21.500" width="8.500" height="23" rx="3.200" fill="url(#sofaS)"/><rect x="39" y="-21.500" width="8.500" height="23" rx="3.200" fill="url(#sofaS)"/>
-<rect x="-37.500" y="-27" width="14" height="13" rx="2.400" fill="#d8a24a" transform="rotate(-9 -30.500 -20)"/><rect x="23.500" y="-27" width="14" height="13" rx="2.400" fill="#e6dccb" transform="rotate(8 30.500 -20)"/>
-</svg>
 </div>
 <div class="pr" id="pr"><img id="prImg" alt=""/></div>
 <img class="front" id="front" alt="">
 <div class="scale" id="scaleNote"></div>
+<div class="sofas" id="sofas" role="group" aria-label="Couch colour"><span>Couch<em>, 95 in wide</em></span></div>
 <button class="rnd pclose" onclick="closePrint()" aria-label="Close">×</button>
 <button class="rnd pprev" onclick="stepPrint(-1)" aria-label="Previous photograph">❮</button>
 <button class="rnd pnext" onclick="stepPrint(1)" aria-label="Next photograph">❯</button>
@@ -445,7 +443,7 @@ function renderLead(){
   w.appendChild(info);
   const acts = el('div', 'open-acts');
   const a = el('button', 'b2', 'See it on a wall'); a.type = 'button'; a.onclick = () => openPrint(i);
-  const b = el('button', 'b2 line', 'Order this print'); b.type = 'button'; b.onclick = () => { openChoice = optionsFor(p)[0] || null; orderThis(p); };
+  const b = el('button', 'b2 line', 'Order this print'); b.type = 'button'; b.onclick = () => { openChoice = limitedOf(p) || startSize(p); orderThis(p); };
   acts.appendChild(a); acts.appendChild(b); w.appendChild(acts);
   t.appendChild(w); box.appendChild(t);
 }
@@ -486,7 +484,7 @@ function renderWall(){
       img.onload = img.onerror = () => img.classList.remove('loading');
       img.sizes = Math.ceil(w) + 'px'; img.srcset = [400, 800, 1200, 1800].map(x => imgUrl(p, x) + ' ' + x + 'w').join(', '); img.src = imgUrl(p, 800);
       im.appendChild(img); fig.appendChild(im);
-      const cap = el('figcaption'), price = p.price || CFG.from || '';
+      const cap = el('figcaption'), price = p.price || fromLine();
       if(p.title && p.onPhoto) im.appendChild(el('div', 'on', p.title));
       else if(p.title) cap.appendChild(el('span', 'pt', p.title));
       if(price) cap.appendChild(el('span', '', price));
@@ -506,45 +504,51 @@ const PV = {on: false, i: 0, opt: null, room: 'gallery'};
 // floor/top/low/cx in photo pixels. Its table, chairs and bulbs sit in front of the print.
 const ROOMS = {
   gallery: {name: 'Gallery', low: 24, note: 'Shown to scale. The bench is 5 feet wide.'},
-  living: {name: 'Living room', low: 39, note: 'Shown to scale. The sofa is 95 inches wide.'},
-  cafe: {name: 'Coffee shop', photo: 'images/room/coffee-shop.webp', front: 'images/room/coffee-shop-front.webp', w: 2160, h: 1717, ppi: 14.6, cx: 1080, edge: 605, top: 20, clear: 985, low: 1075, floor: 1455, wide: 1120, note: 'Shown close to scale. The table is 30 inches high.'}
+  living: {name: 'Living room', photo: 'images/room/living-room.webp', w: 3500, h: 2000, ppi: 14.7, cx: 1740, edge: 500, top: 40, clear: 1130, low: 1165, floor: 1710, wide: 2000, tints: true, note: 'Shown close to scale. The couch is 95 inches wide.'},
+  cafe: {name: 'Coffee shop', photo: 'images/room/coffee-shop.webp', front: 'images/room/coffee-shop-front.webp', bulb: true, over: 'Too big for this café. Here it is in the gallery.', w: 2160, h: 1717, ppi: 14.6, cx: 1080, edge: 605, top: 20, clear: 985, low: 1075, floor: 1455, wide: 1120, note: 'Shown close to scale. The table is 30 inches high.'}
 };
 let openChoice = null;
 const SIZE_RE = /(\d+(?:\.\d+)?)\s*[×xX]\s*(\d+(?:\.\d+)?)/;
-// Sizes come from the price list. A numbered edition only offers its own size.
-function optionsFor(p){
-  const h = CFG.hero || {}, m = h.id === p.public_id && /edition/i.test(h.text || '') && SIZE_RE.exec(h.text);
-  if(m) return [{group: 'Limited edition', label: m[0].replace(/[xX]/, '×') + ' in', a: +m[1], b: +m[2], price: h.price || '', paper: /paper/i.test(h.text)}];
-  const out = [];
-  (CFG.prices || []).forEach(s => (s.rows || []).forEach(r => {
-    const k = /^\s*(\d+(?:\.\d+)?)\s*[×xX]\s*(\d+(?:\.\d+)?)\s*(?:in|")?\s*$/.exec(r[0]);
-    if(k) out.push({group: s.h, sub: s.sub, label: r[0], a: +k[1], b: +k[2], price: r[1], paper: /paper/i.test(s.h)});
-  }));
-  return out;
+// ---- the price formula ----
+// Paper and canvas: a starting amount plus so much a square foot. A frame adds
+// so much for every inch of its width plus height. Set in the Fine Art tab.
+const RATES = {paper: 35, paperFt: 65, canvas: 150, canvasFt: 110, frame: 5, sizes: ['8 × 10', '11 × 14', '13 × 19', '16 × 20', '16 × 24', '24 × 36', '36 × 54']};
+const FINISH = {
+  paper: {name: 'Paper', say: 'fine art paper, unframed', max: 13.5},   // max = square feet; bigger is quoted by hand
+  framed: {name: 'Framed', say: 'framed', max: 13.5},
+  canvas: {name: 'Canvas', say: 'canvas, ready to hang', max: 30}
+};
+const QUOTE = 'I’ll quote it';
+const rate = k => { const v = parseFloat((CFG.rates || {})[k]); return v >= 0 ? v : RATES[k]; };
+const listSizes = () => { const c = (CFG.rates || {}).sizes, a = (Array.isArray(c) && c.length ? c : RATES.sizes).map(t => SIZE_RE.exec(t)).filter(Boolean).map(m => [+m[1], +m[2]]); return a.sort((m, n) => m[0] * m[1] - n[0] * n[1]); };
+// Outside size of the frame: 13 × 19 goes in a 21 × 26
+const frameSize = (w, h) => w === h ? [w + 7.5, h + 7.5] : w > h ? [w + 7, h + 8] : [w + 8, h + 7];
+function priceOf(w, h, fin){
+  const ft = w * h / 144;
+  if(ft > FINISH[fin].max * 1.02) return QUOTE;
+  const v = fin === 'canvas' ? rate('canvas') + rate('canvasFt') * ft : rate('paper') + rate('paperFt') * ft + (fin === 'framed' ? rate('frame') * (w + h + 15) : 0);
+  return '$' + (Math.round(v / 5) * 5).toLocaleString('en-CA');
+}
+// "From $95" always follows the cheapest size; any other wording is left alone
+function fromLine(){
+  const t = CFG.from || '', a = listSizes()[0];
+  return a && /^from \$[\d,.]+$/i.test(t.trim()) ? 'From ' + priceOf(a[0], a[1], 'paper') : t;
 }
 // Any size: the photo's own proportions, up to 10 feet on the long side
 const BIG_MIN = 10, BIG_MAX = 120;
-function customSize(p, long, group){
-  const q = p.w / p.h, w = q >= 1 ? long : long * q, h = q >= 1 ? long / q : long;
-  return {group, label: Math.round(w) + ' × ' + Math.round(h) + ' in', a: Math.round(w), b: Math.round(h), long, price: priceFor(p, w * h, group), paper: /paper/i.test(group)};
+function sized(p, long, fin){
+  const q = p.w / p.h, w = q >= 1 ? long : long * q, h = q >= 1 ? long / q : long, f = frameSize(w, h);
+  return {fin, long, group: FINISH[fin].name, label: Math.round(w) + ' × ' + Math.round(h) + ' in', a: w, b: h, price: priceOf(w, h, fin),
+    say: fin === 'framed' ? 'framed, ' + Math.round(f[0]) + ' × ' + Math.round(f[1]) + ' in outside' : FINISH[fin].say};
 }
-// Any size gets a price worked out from the price list: how much print you get,
-// between the two nearest listed sizes, to the nearest $5. Bigger than the
-// biggest listed size is quoted by hand.
-const QUOTE = 'I’ll quote it';
-function priceFor(p, area, group){
-  const num = s => /^\$\s*[\d,.]+$/.test(String(s).trim()) ? parseFloat(String(s).replace(/[^\d.]/g, '')) : 0;
-  let low = Infinity;
-  const pts = optionsFor(p).filter(o => o.group === group && num(o.price)).map(o => { const [w, h] = realSize(p, o); return {x: w * h, y: num(o.price)}; })
-    .sort((m, n) => n.x - m.x || m.y - n.y)
-    .filter(o => o.y < low && (low = o.y)).reverse();                // a bigger print never costs less than a smaller one
-  if(!pts.length || area > pts[pts.length - 1].x * 1.02) return QUOTE;
-  const say = (v, exact) => (exact ? '' : 'About ') + '$' + v.toLocaleString('en-CA');
-  const hit = pts.find(o => Math.abs(area / o.x - 1) < .02);
-  if(hit) return say(hit.y, true);
-  if(area < pts[0].x) return say(pts[0].y, false);
-  const k = pts.findIndex(o => o.x > area), a = pts[k - 1], b = pts[k];
-  return say(Math.round((a.y + (area - a.x) / (b.x - a.x) * (b.y - a.y)) / 5) * 5, false);
+// The usual sizes, fitted to this photo's shape. A numbered edition only offers its own size.
+function limitedOf(p){
+  const h = CFG.hero || {}, m = h.id === p.public_id && /edition/i.test(h.text || '') && SIZE_RE.exec(h.text);
+  return m ? {fin: /paper/i.test(h.text) ? 'paper' : 'canvas', group: 'Limited edition', say: 'limited edition', label: m[0].replace(/[xX]/, '×') + ' in', a: +m[1], b: +m[2], price: h.price || ''} : null;
+}
+function sizesFor(p){
+  const seen = {};
+  return listSizes().map(([a, b]) => sized(p, Math.max(...realSize(p, {a, b})), 'paper')).sort((m, n) => m.long - n.long).filter(o => { const twin = seen.L && o.long / seen.L < 1.08; if(!twin) seen.L = o.long; return !twin; });
 }
 // The size the photo really takes up, in inches
 function realSize(p, o){
@@ -555,24 +559,24 @@ function realSize(p, o){
   if(q > w / h) h = w / q; else w = h * q;
   return [w, h];
 }
+const startSize = p => sized(p, 24, 'framed');
 function openPrint(i){
   const again = PV.on;
   PV.i = i; PV.on = true;
-  const p = PHOTOS[i], opts = optionsFor(p);
-  // keep the size someone picked while they flick through photos
-  const custom = PV.opt && PV.opt.long && opts.length > 1 ? customSize(p, PV.opt.long, PV.opt.group) : null;
-  const same = custom || PV.opt && opts.find(o => o.group === PV.opt.group && o.label === PV.opt.label);
-  PV.opt = same || opts.find(o => !o.paper && Math.max(o.a, o.b) === 36) || opts[Math.floor(opts.length / 2)] || null;
+  const p = PHOTOS[i];
+  // keep the size and finish someone picked while they flick through photos
+  if(PV.opt && PV.opt.long) PV.pick = PV.opt;
+  PV.opt = limitedOf(p) || (PV.pick ? sized(p, PV.pick.long, PV.pick.fin) : startSize(p));
   $id('prImg').src = imgUrl(p, 1400); $id('prImg').alt = p.alt;
   $id('pv').classList.add('show'); document.body.classList.add('locked');
-  drawPanel(opts); hang();
+  drawPanel(); hang(); pillows(p);
   if(!again){ history.pushState({ldPrint: true}, ''); document.querySelector('.pclose').focus({preventScroll: true}); }
   [1, -1].forEach(d => { const n = PHOTOS[(i + d + PHOTOS.length) % PHOTOS.length]; new Image().src = imgUrl(n, 1400); });
 }
 function hidePrint(){ PV.on = false; $id('pv').classList.remove('show'); document.body.classList.remove('locked'); }
 function closePrint(){ if(history.state && history.state.ldPrint) history.back(); else hidePrint(); }
 function stepPrint(d){ openPrint((PV.i + d + PHOTOS.length) % PHOTOS.length); $id('panel').scrollTop = 0; }
-function drawPanel(opts){
+function drawPanel(){
   const p = PHOTOS[PV.i], box = $id('panel'); box.innerHTML = '';
   if(p.title || (CFG.hero && CFG.hero.id === p.public_id && CFG.hero.title)) box.appendChild(el('h2', '', p.title || CFG.hero.title));
   const wh0 = el('div', 'where'); wh0.setAttribute('role', 'group'); wh0.setAttribute('aria-label', 'Room');
@@ -585,8 +589,8 @@ function drawPanel(opts){
   const now = el('div', 'now'); now.setAttribute('aria-live', 'polite'); box.appendChild(now);
   const show = () => {
     now.innerHTML = '';
-    const o = PV.opt; if(!o) { now.textContent = p.price || CFG.from || ''; return; }
-    now.appendChild(document.createTextNode(o.price)); now.appendChild(el('small', '', o.label + ', ' + o.group.toLowerCase()));
+    const o = PV.opt;
+    now.appendChild(document.createTextNode(o.price)); now.appendChild(el('small', '', o.label + ', ' + o.say));
   };
   const btns = [];
   let slider = null, wBox = null, hBox = null;
@@ -599,7 +603,7 @@ function drawPanel(opts){
     if(typing !== wBox) wBox.value = Math.round(w);
     if(typing !== hBox) hBox.value = Math.round(h);
   };
-  if(opts.length > 1){
+  if(PV.opt.long){
     const d = el('div', 'big');
     d.appendChild(el('div', 'ttl', 'Type any size, in inches'));
     const wh = el('div', 'wh'), q = p.w / p.h;
@@ -607,7 +611,7 @@ function drawPanel(opts){
       const l = el('label', '', name), n = el('input');
       n.type = 'number'; n.inputMode = 'numeric'; n.id = id; n.min = 1; n.max = BIG_MAX; l.htmlFor = id;
       // the other side follows, so the photo always keeps its shape
-      n.oninput = () => { const v = parseFloat(n.value); if(!(v > 0)) return; const L = toLong(v); if(L < 4) return; PV.opt = customSize(p, Math.min(BIG_MAX, L), PV.opt.group); press(); show(); place(n); hang(); };
+      n.oninput = () => { const v = parseFloat(n.value); if(!(v > 0)) return; const L = toLong(v); if(L < 4) return; PV.opt = sized(p, Math.min(BIG_MAX, L), PV.opt.fin); press(); show(); place(n); hang(); };
       n.onfocus = () => n.select();
       n.onblur = () => place();
       n.onkeydown = e => { if(e.key === 'Enter') n.blur(); };
@@ -616,37 +620,30 @@ function drawPanel(opts){
     wBox = field('Width', 'bigW', v => q >= 1 ? v : v / q); wh.appendChild(el('i', '', '×')); hBox = field('Height', 'bigH', v => q >= 1 ? v * q : v);
     d.appendChild(wh);
     slider = el('input'); slider.type = 'range'; slider.className = 'rng'; slider.setAttribute('aria-label', 'Print size'); slider.id = 'bigRange'; slider.min = BIG_MIN; slider.max = BIG_MAX; slider.step = 1;
-    slider.oninput = () => { PV.opt = customSize(p, +slider.value, PV.opt.group); $id('pr').classList.add('drag'); press(); show(); place(); hang(); };
+    slider.oninput = () => { PV.opt = sized(p, +slider.value, PV.opt.fin); $id('pr').classList.add('drag'); press(); show(); place(); hang(); };
     slider.onchange = () => $id('pr').classList.remove('drag');
     const ends = el('div', 'ends'); ends.appendChild(el('span', '', 'Small')); ends.appendChild(el('span', '', '10 feet'));
     d.appendChild(slider); d.appendChild(ends);
-    const groups = [...new Set(opts.map(o => o.group))];
-    if(groups.length > 1){
-      const f = el('div', 'where fin'); f.setAttribute('role', 'group'); f.setAttribute('aria-label', 'Finish');
-      groups.forEach(g => {
-        const b = el('button', '', g); b.type = 'button';
-        b.onclick = () => {
-          const now = PV.opt;
-          PV.opt = (!now.long && opts.find(o => o.group === g && o.label === now.label)) || customSize(p, now.long || Math.max(...realSize(p, now)), g);
-          press(); show(); place(); hang();
-        };
-        finBtns.push([b, g]); f.appendChild(b);
-      });
-      d.insertBefore(f, d.firstChild);
-    }
-    box.appendChild(d);
-  }
-  [...new Set(opts.map(o => o.group))].forEach(g => {
-    const set = el('fieldset', 'grp'); set.appendChild(el('legend', '', g));
-    const line = el('div', 'szs');
-    opts.filter(o => o.group === g).forEach(o => {
-      const b = el('button', '', o.label.replace(/\s*in$/, '')); b.type = 'button'; b.setAttribute('aria-label', o.label + ', ' + g + ', ' + o.price);
-      b.onclick = () => { PV.opt = o; $id('pr').classList.remove('drag'); press(); show(); place(); hang(); };
+    const f = el('div', 'where fin'); f.setAttribute('role', 'group'); f.setAttribute('aria-label', 'Finish');
+    Object.keys(FINISH).forEach(k => {
+      const b = el('button', '', FINISH[k].name), c = el('small'); b.type = 'button'; b.appendChild(c);
+      b.onclick = () => { PV.opt = sized(p, PV.opt.long, k); press(); show(); place(); hang(); };
+      finBtns.push([b, k, c]); f.appendChild(b);
+    });
+    d.insertBefore(f, d.firstChild);
+    const line = el('div', 'szs'); line.setAttribute('role', 'group'); line.setAttribute('aria-label', 'Popular sizes');
+    sizesFor(p).forEach(o => {
+      const b = el('button', '', o.label.replace(/\s*in$/, '')); b.type = 'button'; b.setAttribute('aria-label', o.label);
+      b.onclick = () => { PV.opt = sized(p, o.long, PV.opt.fin); $id('pr').classList.remove('drag'); press(); show(); place(); hang(); };
       btns.push([b, o]); line.appendChild(b);
     });
-    set.appendChild(line); box.appendChild(set);
-  });
-  const press = () => { btns.forEach(([b, o]) => b.setAttribute('aria-pressed', o === PV.opt)); finBtns.forEach(([b, g]) => b.setAttribute('aria-pressed', PV.opt && PV.opt.group === g)); };
+    d.appendChild(line);
+    box.appendChild(d);
+  }
+  const press = () => {
+    btns.forEach(([b, o]) => b.setAttribute('aria-pressed', o.label === PV.opt.label));
+    finBtns.forEach(([b, k, c]) => { b.setAttribute('aria-pressed', PV.opt.fin === k); const t = sized(p, PV.opt.long, k).price; c.textContent = t === QUOTE ? 'Quote' : t; });
+  };
   press(); show(); place();
   const acts = el('div', 'acts');
   const a = el('button', 'b2', 'Order this print'); a.type = 'button'; a.onclick = () => { openChoice = PV.opt; orderThis(p); };
@@ -654,31 +651,74 @@ function drawPanel(opts){
   acts.appendChild(a); acts.appendChild(f); box.appendChild(acts);
   box.appendChild(el('p', 'fineprint', 'Sizes in inches, and they follow the shape of the photograph. I’ll confirm the size, finish and price with you before anything is printed, and tell you honestly if a photo won’t hold up that big.'));
 }
+// Canvas shows edge to edge, paper has a 1 inch border, and a framed print
+// sits in a wide white mat with a slim black frame
+function dress(pr, o, k){
+  const [w, h] = realSize(PHOTOS[PV.i], o), framed = o.fin === 'framed';
+  pr.classList.toggle('paper', o.fin === 'paper'); pr.classList.toggle('framed', framed);
+  if(!framed){ pr.style.borderWidth = ''; pr.style.padding = (o.fin === 'paper' ? k : 0) + 'px'; return; }
+  const [W, H] = frameSize(w, h), b = Math.max(2, .8 * k), s = Math.min((w - 2) / w, (h - 2) / h);
+  pr.style.borderWidth = b + 'px'; pr.style.padding = (H - h * s) / 2 * k - b + 'px ' + ((W - w * s) / 2 * k - b) + 'px';
+}
+// Match the room: pick a couch colour close to your own, and the pillows take
+// a colour from the photograph. Black and white photos keep the mustard ones.
+const COUCHES = [['Cream', '#ffffff', '#d8d4cc'], ['Grey', '#8f9296', '#7b7e82'], ['Navy', '#465c78', '#38495f'], ['Green', '#6f8468', '#5a6d54'], ['Leather', '#b87a4c', '#96623c']];
+COUCHES.forEach(([name, tint, dot], n) => {
+  const b = el('button'), d = el('i'); b.type = 'button'; b.setAttribute('aria-label', name + ' couch'); b.title = name; b.setAttribute('aria-pressed', !n); d.style.background = dot; b.appendChild(d);
+  b.onclick = () => { $id('tCouch').style.backgroundColor = tint; $id('sofas').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  $id('sofas').appendChild(b);
+});
+const MUSTARD = '#d6a048', pillowOf = {};
+function pillows(p){
+  const set = c => { pillowOf[p.public_id] = c; if(PHOTOS[PV.i] === p) $id('tPillow').style.backgroundColor = c; };
+  if(pillowOf[p.public_id]) return set(pillowOf[p.public_id]);
+  const im = new Image(); im.crossOrigin = 'anonymous';
+  im.onerror = () => set(MUSTARD);
+  im.onload = () => {
+    try{
+      const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 40, 40);
+      const d = x.getImageData(0, 0, 40, 40).data, bin = Array.from({length: 18}, () => [0, 0, 0]); let total = 0;
+      for(let i = 0; i < d.length; i += 4){
+        const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, hi = Math.max(r, g, b), lo = Math.min(r, g, b), ch = hi - lo;
+        if(ch < .1) continue;
+        const h = (hi === r ? (g - b) / ch + 6 : hi === g ? (b - r) / ch + 2 : (r - g) / ch + 4) % 6 * 60, k = bin[Math.floor(h / 20)];
+        k[0] += ch; k[1] += h * ch; k[2] += ch / hi * ch; total += ch;
+      }
+      const top = bin.reduce((m, n) => n[0] > m[0] ? n : m);
+      if(total / 1600 < .035) return set(MUSTARD);
+      set('hsl(' + Math.round(top[1] / top[0]) + ',' + Math.round(Math.min(.4, Math.max(.26, top[2] / top[0] * .7)) * 100) + '%,54%)');
+    }catch(e){ set(MUSTARD); }
+  };
+  im.src = imgUrl(p, 64);
+}
 // A real room: the photo fills the space, and the print hangs on its wall at the photo's own scale
 function hangInPhoto(room, R, W, H, bw, bh, o){
-  room.className = 'room cafe'; $id('scaleNote').textContent = R.note;
+  room.className = 'room real ' + PV.room; $id('scaleNote').textContent = R.note;
   const s = Math.max(W / R.w, H / R.h), k = R.ppi * s, cx = Math.max(R.cx, R.edge + bw * R.ppi / 2), left = Math.min(Math.max(cx * s - W / 2, 0), R.w * s - W);
   const shot = $id('shot'), front = $id('front');
-  if(!shot.src){ shot.src = R.photo; front.src = R.front; }
+  if(shot.dataset.of !== PV.room){ shot.dataset.of = PV.room; shot.src = R.photo; if(R.front) front.src = R.front; }
+  if(R.tints) [$id('tCouch'), $id('tPillow')].forEach(e => { e.style.width = R.w * s + 'px'; e.style.height = R.h * s + 'px'; e.style.left = -left + 'px'; });
   shot.style.width = R.w * s + 'px'; shot.style.height = R.h * s + 'px'; shot.style.left = -left + 'px';
   front.style.width = 640 * s + 'px'; front.style.height = 1250 * s + 'px'; front.style.left = 1120 * s - left + 'px';
   const h = bh * R.ppi, eye = R.floor - 60 * R.ppi - h / 2;            // centred 60 inches up, clear of the chairs if it can be
   const top = Math.max(R.top, Math.min(eye, R.clear - h)), pr = $id('pr');
-  pr.classList.toggle('paper', !!o.paper); pr.style.padding = (o.paper ? k : 0) + 'px';
+  dress(pr, o, k);
   pr.style.width = bw * k + 'px'; pr.style.height = bh * k + 'px'; pr.style.left = cx * s - left + 'px';
   pr.style.bottom = H - (top + h) * s + 'px';
-  const x0 = cx - bw * R.ppi / 2;                                   // the near bulb warms whatever hangs beside it
-  pr.style.setProperty('--bx', (1525 - x0) * s + 'px'); pr.style.setProperty('--by', (405 - top) * s + 'px'); pr.style.setProperty('--br', 420 * s + 'px');
+  if(R.bulb){                                                           // the near bulb warms whatever hangs beside it
+    const x0 = cx - bw * R.ppi / 2;
+    pr.style.setProperty('--bx', (1525 - x0) * s + 'px'); pr.style.setProperty('--by', (405 - top) * s + 'px'); pr.style.setProperty('--br', 420 * s + 'px');
+  }
 }
 // Everything in the room is placed in real inches, then scaled to the screen
 function hang(){
   const room = $id('room'), W = room.clientWidth, H = room.clientHeight, p = PHOTOS[PV.i];
   if(!W || !H) return;
-  const o = PV.opt || {a: 24, b: 36, paper: false}, [bw, bh] = realSize(p, o);
+  const o = PV.opt, [pw, ph] = realSize(p, o), [bw, bh] = o.fin === 'framed' ? frameSize(pw, ph) : [pw, ph];
   let R = ROOMS[PV.room], key = PV.room, note = R.note;
   if(R.photo){
     if(bw * R.ppi <= R.wide && bh * R.ppi <= R.low - R.top) return hangInPhoto(room, R, W, H, bw, bh, o);
-    note = 'Too big for this café. Here it is in the gallery.'; key = 'gallery'; R = ROOMS.gallery;
+    note = R.over || 'Too big for this wall. Here it is in the gallery.'; key = 'gallery'; R = ROOMS.gallery;
   }
   room.className = 'room ' + key; $id('scaleNote').textContent = note; $id('pr').style.left = '';
   const floorIn = 13, seen = Math.max(108, R.low + bh + 9);             // 9 ft of wall, or more for a giant
@@ -687,10 +727,9 @@ function hang(){
   $id('floor').style.height = fl + 'px'; $id('floor').style.setProperty('--skirt', 4 * k + 'px');
   // the furniture drawing is 160 x 125 inches, with the floor line 15 inches up from its bottom edge
   const fu = $id('furn'); fu.style.width = 160 * k + 'px'; fu.style.height = 125 * k + 'px'; fu.style.marginLeft = -80 * k + 'px'; fu.style.bottom = fl - 15 * k + 'px';
-  const pr = $id('pr'), m = o.paper ? 1 : 0;                         // paper prints show a 1 inch border
+  const pr = $id('pr');
   const centre = Math.max(62, R.low + bh / 2);                       // hung at eye level, clear of the furniture
-  pr.classList.toggle('paper', !!o.paper);
-  pr.style.padding = m * k + 'px';
+  dress(pr, o, k);
   pr.style.width = bw * k + 'px'; pr.style.height = bh * k + 'px';
   pr.style.bottom = fl + (centre - bh / 2) * k + 'px';
 }
@@ -715,8 +754,18 @@ document.addEventListener('keydown', e => {
 
 // ---- price list ----
 function renderPrices(){
-  const grid = $id('ppGrid'); grid.innerHTML = '';
-  (CFG.prices || []).filter(s => s && s.h).forEach(s => {
+  const box = $id('ppGrid'), fins = Object.keys(FINISH); box.innerHTML = '';
+  const t = el('table', 'pt'), hr = el('tr'), head = el('thead'), body = el('tbody');
+  [['Size, in inches', '']].concat(fins.map(k => [FINISH[k].name, {paper: 'Unframed', framed: 'Black frame, white mat', canvas: 'Ready to hang'}[k]])).forEach(([a, b]) => { const th = el('th', '', a); th.scope = 'col'; if(b) th.appendChild(el('small', '', b)); hr.appendChild(th); });
+  head.appendChild(hr); t.appendChild(head);
+  listSizes().forEach(([a, b]) => {
+    const tr = el('tr'), th = el('th', '', a + ' × ' + b); th.scope = 'row'; tr.appendChild(th);
+    fins.forEach(k => { const v = priceOf(a, b, k); tr.appendChild(el('td', '', v === QUOTE ? 'Quote' : v)); });
+    body.appendChild(tr);
+  });
+  t.appendChild(body); box.appendChild(t);
+  // anything that isn't plain paper or canvas keeps its own list
+  (CFG.prices || []).filter(s => s && s.h && !/paper|^\s*canvas\s*$/i.test(s.h)).forEach(s => {
     const d = el('div', 'pp'); d.appendChild(el('h3', '', s.h));
     if(s.sub) d.appendChild(el('p', 'sub', s.sub));
     const ul = el('ul');
@@ -725,7 +774,7 @@ function renderPrices(){
       const h = CFG.hero || {}, same = h.price && h.title && r[0].toLowerCase().startsWith(h.title.toLowerCase());
       const li = el('li'); li.appendChild(el('span', '', r[0])); li.appendChild(el('b', '', same ? h.price : r[1])); ul.appendChild(li);
     });
-    d.appendChild(ul); grid.appendChild(d);
+    d.appendChild(ul); box.appendChild(d);
   });
 }
 (function(){
@@ -947,10 +996,10 @@ function choose(p){
   const link = $id('photoLink'), o = openChoice;
   $id('chosen').hidden = !p; link.disabled = !p; link.value = p ? imgUrl(p, 1600) : '';
   const m = $id('contactMessage');
-  const text = p ? 'Hello Liam,\n\nI’d like to order a print.\n\nPhoto: ' + labelOf(p) + '\n' + (o ? 'Size: ' + o.label + ', ' + o.group + (o.price ? ' (' + o.price + ')' : '') : 'Size: ') + '\n\nPlease let me know about availability and shipping.\n\nThank you.' : '';
+  const text = p ? 'Hello Liam,\n\nI’d like to order a print.\n\nPhoto: ' + labelOf(p) + '\n' + (o ? 'Size: ' + o.label + ', ' + o.say + (o.price ? ' (' + o.price + ')' : '') : 'Size: ') + '\n\nPlease let me know about availability and shipping.\n\nThank you.' : '';
   if(!m.value.trim() || m.value === lastFill){ m.value = text; lastFill = text; }   // never overwrite what a visitor typed
   $id('contactSubject').value = p ? 'Fine Art Print Order' : 'Fine Art Question';
-  if(p){ $id('chosenImg').src = imgUrl(p, 300); $id('chosenImg').alt = p.alt; $id('chosenName').textContent = labelOf(p); $id('chosenSize').textContent = o ? o.label + ', ' + o.group.toLowerCase() : ''; }
+  if(p){ $id('chosenImg').src = imgUrl(p, 300); $id('chosenImg').alt = p.alt; $id('chosenName').textContent = labelOf(p); $id('chosenSize').textContent = o ? o.label + ', ' + o.say : ''; }
 }
 function orderThis(p){
   choose(p);

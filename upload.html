@@ -72,6 +72,11 @@ h1{font-size:1.15rem;font-weight:500;margin:0;letter-spacing:.02em}
 .thumb .rm{position:absolute;top:0;right:0;width:20px;height:20px;background:rgba(0,0,0,.65);color:var(--text);font-size:.8rem;line-height:20px;text-align:center;border-bottom-left-radius:4px}
 input[type=file]{display:none}
 
+#faPricesOverlay .fa-rates{display:grid;gap:12px;margin:14px 0}
+#faPricesOverlay fieldset{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px 12px;align-items:center;border:1px solid var(--line,#444);padding:10px 14px 14px;margin:0;min-width:0}
+#faPricesOverlay legend{padding:0 6px;font-size:1.05rem}#faPricesOverlay fieldset label{font-size:.95rem}
+#faPricesOverlay fieldset input{width:100%;font-size:17px;padding:10px;margin:0;text-align:right}
+#faRateTable table{width:100%;border-collapse:collapse;margin:4px 0 18px;font-size:.95rem}#faRateTable th,#faRateTable td{text-align:right;padding:6px 4px;border-bottom:1px solid rgba(128,128,128,.3);font-weight:400}#faRateTable th:first-child{text-align:left}
 label.field-label{display:block;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px}
 input[type=text]{width:100%;padding:11px;border:1px solid var(--hairline);border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.95rem;background:var(--panel);color:var(--text);margin-bottom:8px}
 input[type=text]:focus{outline:none;border-color:var(--tungsten)}
@@ -402,7 +407,7 @@ Tap the gear &#9881; and enter your API key &amp; secret (they're in your Notes 
 <div class="fa-cards">
 <button class="fa-card" onclick="faOpenHero()"><img id="faHeroThumb" alt="" hidden/><span class="fa-card-b"><span class="hero-card-label">Opening print</span><span id="faHeroName">&hellip;</span></span><span class="fa-go">&#8250;</span></button>
 <button class="fa-card" onclick="faOpenText()"><span class="fa-card-b"><span class="hero-card-label">Intro &amp; price line</span><span id="faFromName">&hellip;</span></span><span class="fa-go">&#8250;</span></button>
-<button class="fa-card" onclick="faOpenPrices()"><span class="fa-card-b"><span class="hero-card-label">Print price list</span><span id="faPriceName">&hellip;</span></span><span class="fa-go">&#8250;</span></button>
+<button class="fa-card" onclick="faOpenPrices()"><span class="fa-card-b"><span class="hero-card-label">Prices</span><span id="faPriceName">&hellip;</span></span><span class="fa-go">&#8250;</span></button>
 </div>
 <div class="section-label"><span>Photos <span class="mono" id="faCount"></span></span><span><span class="names-toggle mono" style="color:var(--tungsten)" onclick="faOpenPicker('add')">+ add</span> &nbsp; <span class="names-toggle mono" style="color:var(--tungsten);white-space:nowrap" onclick="faRefresh()">&#8635; refresh</span></span></div>
 <div class="mng-list" id="faList"><div class="mng-empty">loading&hellip;</div></div>
@@ -455,8 +460,17 @@ Tap the gear &#9881; and enter your API key &amp; secret (they're in your Notes 
 </div>
 
 <div class="overlay" id="faPricesOverlay">
-<h2>Print price list</h2>
-<p>One size per line, with = before the price. Example: 8 × 10 in = $95</p>
+<h2>Prices</h2>
+<p>Every size works out its own price from these numbers. Watch the list below change as you type.</p>
+<div class="fa-rates">
+<fieldset><legend>Paper</legend><label for="faR0">Starts at $</label><input type="number" inputmode="decimal" min="0" id="faR0"><label for="faR1">plus $ per square foot</label><input type="number" inputmode="decimal" min="0" id="faR1"></fieldset>
+<fieldset><legend>Canvas</legend><label for="faR2">Starts at $</label><input type="number" inputmode="decimal" min="0" id="faR2"><label for="faR3">plus $ per square foot</label><input type="number" inputmode="decimal" min="0" id="faR3"></fieldset>
+<fieldset><legend>Frame</legend><label for="faR4">Adds $ per inch of frame, width plus height</label><input type="number" inputmode="decimal" min="0" id="faR4"></fieldset>
+</div>
+<div id="faRateTable" aria-live="polite"></div>
+<label class="field-label" for="faSizes">Sizes in the list</label>
+<textarea id="faSizes" rows="4"></textarea>
+<p class="hint" style="font-size:.8rem">Separate them with commas. Customers can still type any size they like.</p>
 <div id="faPriceFields"></div>
 <p class="hint warn" id="faPriceErr"></p>
 <div class="overlay-actions"><button onclick="faClose('faPricesOverlay')">Cancel</button><button class="save" onclick="faPricesDone()">Done</button></div>
@@ -2730,8 +2744,8 @@ function faRender(){
   faEl('faHeroName').textContent = h.on && hr ? [h.title || 'Untitled', h.price].filter(Boolean).join(' \u00b7 ') : 'Off';
   faEl('faHeroThumb').hidden = !(h.on && hr);
   if(hr) faEl('faHeroThumb').src = mngThumb(hr);
-  faEl('faFromName').textContent = d.from || 'No price line';
-  faEl('faPriceName').textContent = (d.prices || []).map(s => s.h).join(', ');
+  faEl('faFromName').textContent = faFrom(d) || 'No price line';
+  faEl('faPriceName').textContent = 'Paper, framed, canvas';
   const hidden = d.items.filter(x => x.hide).length;
   faEl('faCount').textContent = (d.items.length - hidden) + (hidden ? ' + ' + hidden + ' hidden' : '');
   const list = faEl('faList');
@@ -2746,7 +2760,7 @@ function faRender(){
     row.appendChild(im);
     const body = mk('div', 'mng-body'), t = x.n ? faTitle(x) : '';
     body.appendChild(mk('span', 'mng-name' + (t ? '' : ' none'), t || 'No name showing'));
-    body.appendChild(mk('span', 'fa-sub', x.hide ? 'Hidden from the fine art page' : (x.p || d.from || 'No price line')));
+    body.appendChild(mk('span', 'fa-sub', x.hide ? 'Hidden from the fine art page' : (x.p || faFrom(d) || 'No price line')));
     const act = mk('div', 'mng-actions');
     const ed = mk('button', 'mng-btn' + (t ? '' : ' name-it'), t ? 'Edit name' : 'Name it'); ed.disabled = !unlocked || !r; ed.onclick = () => faOpenItem(x);
     const own = FA_BASE.includes(faFolder(x.id));
@@ -2810,31 +2824,62 @@ function faHeroDone(){
 }
 function faOpenText(){
   if(!faReady()) return;
-  faEl('faIntro').value = faDraft.intro || ''; faEl('faFrom').value = faDraft.from || '';
+  faEl('faIntro').value = faDraft.intro || ''; faEl('faFrom').value = faFrom(faDraft) || '';
   faEl('faTextOverlay').classList.add('show');
 }
 function faTextDone(){ faDraft.intro = faEl('faIntro').value.trim(); faDraft.from = faEl('faFrom').value.trim(); faClose('faTextOverlay'); faChanged(); }
 
-// One price, everywhere: the opening print's price and its line in the price
-// list always match, and "From $…" follows the cheapest size.
-const faIsHeroRow = r => { const n = ((faDraft.hero || {}).title || '').trim().toLowerCase(); return !!n && r[0].toLowerCase().startsWith(n); };
-const faLowest = list => { const v = (list || []).flatMap(s => s.rows.map(r => /^\$\s*[\d,.]+$/.test(r[1].trim()) ? parseFloat(r[1].replace(/[^\d.]/g, '')) : NaN)).filter(n => n > 0); return v.length ? Math.min(...v) : 0; };
+// ---- the price formula: must match fineart.html ----
+// Paper and canvas: a starting amount plus so much a square foot. A frame adds
+// so much for every inch of its width plus height (13 x 19 goes in a 21 x 26).
+const FA_RATES = {paper: 35, paperFt: 65, canvas: 150, canvasFt: 110, frame: 5, sizes: ['8 \u00d7 10', '11 \u00d7 14', '13 \u00d7 19', '16 \u00d7 20', '16 \u00d7 24', '24 \u00d7 36', '36 \u00d7 54']};
+const FA_RATE_KEYS = ['paper', 'paperFt', 'canvas', 'canvasFt', 'frame'];
+const faRates = d => Object.assign({}, FA_RATES, d.rates);
 const faMoney = n => '$' + n.toLocaleString('en-CA');
+const faSizeList = t => (Array.isArray(t) ? t : String(t).split(/[,\n]/)).map(x => /(\d+(?:\.\d+)?)\s*[\u00d7xX]\s*(\d+(?:\.\d+)?)/.exec(x)).filter(Boolean).map(m => [+m[1], +m[2]]).sort((a, b) => a[0] * a[1] - b[0] * b[1]);
+function faPriceOf(r, w, h, fin){
+  const ft = w * h / 144;
+  if(ft > (fin === 'canvas' ? 30 : 13.5) * 1.02) return 'Quote';
+  const v = fin === 'canvas' ? r.canvas + r.canvasFt * ft : r.paper + r.paperFt * ft + (fin === 'framed' ? r.frame * (w + h + 15) : 0);
+  return faMoney(Math.round(v / 5) * 5);
+}
+// "From $95" always follows the cheapest size; any other wording is left alone
+function faFrom(d){ const r = faRates(d), a = faSizeList(r.sizes)[0]; return a && /^from \$[\d,.]+$/i.test((d.from || '').trim()) ? 'From ' + faPriceOf(r, a[0], a[1], 'paper') : d.from; }
+// The opening print's price and its line in the other pieces always match
+const faIsHeroRow = r => { const n = ((faDraft.hero || {}).title || '').trim().toLowerCase(); return !!n && r[0].toLowerCase().startsWith(n); };
+const faIsOther = s => !/paper|^\s*canvas\s*$/i.test(s.h);
 function faPushHeroPrice(){ const p = (faDraft.hero || {}).price; if(p) (faDraft.prices || []).forEach(s => s.rows.forEach(r => { if(faIsHeroRow(r)) r[1] = p; })); }
+function faTyped(){ const r = {}; FA_RATE_KEYS.forEach((k, i) => { r[k] = parseFloat(faEl('faR' + i).value); }); r.sizes = faSizeList(faEl('faSizes').value).map(a => a[0] + ' \u00d7 ' + a[1]); return r; }
+function faRateTable(){
+  const r = faTyped(), box = faEl('faRateTable');
+  faEl('faPriceErr').textContent = '';
+  if(FA_RATE_KEYS.some(k => !(r[k] >= 0))){ box.textContent = 'Every box needs a number.'; return; }
+  box.innerHTML = '<table><thead><tr><th>Inches</th><th>Paper</th><th>Framed</th><th>Canvas</th></tr></thead><tbody>' + faSizeList(r.sizes).map(([a, b]) => '<tr><th>' + a + ' \u00d7 ' + b + '</th>' + ['paper', 'framed', 'canvas'].map(f => '<td>' + faPriceOf(r, a, b, f) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+}
+FA_RATE_KEYS.forEach((k, i) => faEl('faR' + i).addEventListener('input', faRateTable));
+faEl('faSizes').addEventListener('input', faRateTable);
 function faOpenPrices(){
   if(!faReady()) return;
   faPushHeroPrice();
+  const r = faRates(faDraft); FA_RATE_KEYS.forEach((k, i) => { faEl('faR' + i).value = r[k]; }); faEl('faSizes').value = r.sizes.join(', ');
+  faRateTable();
   const box = faEl('faPriceFields'); box.innerHTML = ''; faEl('faPriceErr').textContent = '';
   (faDraft.prices || []).forEach((s, i) => {
+    if(!faIsOther(s)) return;
     const l = document.createElement('label'); l.className = 'field-label'; l.htmlFor = 'faPr' + i; l.textContent = s.h;
-    const a = document.createElement('textarea'); a.id = 'faPr' + i; a.rows = s.rows.length + 1; a.value = s.rows.map(r => r[0] + ' = ' + r[1]).join('\n');
-    box.appendChild(l); box.appendChild(a);
+    const a = document.createElement('textarea'); a.id = 'faPr' + i; a.rows = s.rows.length + 2; a.value = s.rows.map(r => r[0] + ' = ' + r[1]).join('\n');
+    const h = document.createElement('p'); h.className = 'hint'; h.style.fontSize = '.8rem'; h.textContent = 'One per line, with = before the price.';
+    box.appendChild(l); box.appendChild(a); box.appendChild(h);
   });
   faEl('faPricesOverlay').classList.add('show');
 }
 function faPricesDone(){
   let bad = '';
+  const r = faTyped();
+  if(FA_RATE_KEYS.some(k => !(r[k] >= 0))){ faEl('faPriceErr').textContent = 'Every price box needs a number.'; return; }
+  if(!r.sizes.length){ faEl('faPriceErr').textContent = 'Add at least one size, like 8 \u00d7 10.'; return; }
   const next = faDraft.prices.map((s, i) => {
+    if(!faIsOther(s)) return s;
     const rows = [];
     faEl('faPr' + i).value.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
       const k = l.lastIndexOf('='), a = l.slice(0, k).trim(), b = l.slice(k + 1).trim();
@@ -2842,12 +2887,11 @@ function faPricesDone(){
     });
     return {h: s.h, sub: s.sub, rows};
   });
-  if(bad){ faEl('faPriceErr').textContent = 'This line needs a size, then =, then a price: ' + bad; return; }
-  const was = 'From ' + faMoney(faLowest(faDraft.prices)), low = faLowest(next);
-  faDraft.prices = next;
-  const hr = next.flatMap(s => s.rows).find(faIsHeroRow);
+  if(bad){ faEl('faPriceErr').textContent = 'This line needs a name, then =, then a price: ' + bad; return; }
+  faDraft.prices = next; faDraft.rates = r;
+  const hr = next.filter(faIsOther).flatMap(s => s.rows).find(faIsHeroRow);
   if(hr && faDraft.hero) faDraft.hero.price = hr[1];
-  if(low && (faDraft.from || '').trim() === was) faDraft.from = 'From ' + faMoney(low);
+  faDraft.from = faFrom(faDraft);
   faClose('faPricesOverlay'); faChanged();
 }
 
