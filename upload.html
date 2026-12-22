@@ -466,6 +466,7 @@ Tap the gear &#9881; and enter your API key &amp; secret (they're in your Notes 
 <fieldset><legend>Paper</legend><label for="faR0">Starts at $</label><input type="number" inputmode="decimal" min="0" id="faR0"><label for="faR1">plus $ per square foot</label><input type="number" inputmode="decimal" min="0" id="faR1"></fieldset>
 <fieldset><legend>Canvas</legend><label for="faR2">Starts at $</label><input type="number" inputmode="decimal" min="0" id="faR2"><label for="faR3">plus $ per square foot</label><input type="number" inputmode="decimal" min="0" id="faR3"></fieldset>
 <fieldset><legend>Frame</legend><label for="faR4">Adds $ per inch of frame, width plus height</label><input type="number" inputmode="decimal" min="0" id="faR4"></fieldset>
+<fieldset><legend>Sets</legend><label for="faR5">Percent off when prints are bought as a set</label><input type="number" inputmode="decimal" min="0" max="60" id="faR5"></fieldset>
 </div>
 <div id="faRateTable" aria-live="polite"></div>
 <label class="field-label" for="faSizes">Sizes in the list</label>
@@ -2832,8 +2833,8 @@ function faTextDone(){ faDraft.intro = faEl('faIntro').value.trim(); faDraft.fro
 // ---- the price formula: must match fineart.html ----
 // Paper and canvas: a starting amount plus so much a square foot. A frame adds
 // so much for every inch of its width plus height (13 x 19 goes in a 21 x 26).
-const FA_RATES = {paper: 35, paperFt: 65, canvas: 150, canvasFt: 110, frame: 5, sizes: ['8 \u00d7 10', '11 \u00d7 14', '13 \u00d7 19', '16 \u00d7 20', '16 \u00d7 24', '24 \u00d7 36', '36 \u00d7 54']};
-const FA_RATE_KEYS = ['paper', 'paperFt', 'canvas', 'canvasFt', 'frame'];
+const FA_RATES = {paper: 35, paperFt: 65, canvas: 150, canvasFt: 110, frame: 5, setOff: 12, sizes: ['8 \u00d7 10', '11 \u00d7 14', '13 \u00d7 19', '16 \u00d7 20', '16 \u00d7 24', '24 \u00d7 36', '36 \u00d7 54']};
+const FA_RATE_KEYS = ['paper', 'paperFt', 'canvas', 'canvasFt', 'frame', 'setOff'];
 const faRates = d => Object.assign({}, FA_RATES, d.rates);
 const faMoney = n => '$' + n.toLocaleString('en-CA');
 const faSizeList = t => (Array.isArray(t) ? t : String(t).split(/[,\n]/)).map(x => /(\d+(?:\.\d+)?)\s*[\u00d7xX]\s*(\d+(?:\.\d+)?)/.exec(x)).filter(Boolean).map(m => [+m[1], +m[2]]).sort((a, b) => a[0] * a[1] - b[0] * b[1]);

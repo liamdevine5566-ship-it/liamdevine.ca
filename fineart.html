@@ -138,6 +138,13 @@ body.locked{overflow:hidden}
 .where{display:flex;gap:0;border:1px solid #5a5751}
 .where button{flex:1;min-height:46px;padding:0 8px;border:0;border-left:1px solid #5a5751;background:transparent;color:var(--paper);font-family:var(--sans);font-size:16px;white-space:nowrap;cursor:pointer}
 .where button:first-child{border-left:0}
+.now .each{margin-top:2px}
+#sets[hidden]{display:none}.setg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 28px;margin-top:36px}
+.setc{cursor:pointer}.setw{aspect-ratio:16/10;display:grid;place-items:center;background:linear-gradient(#dedad2,#cbc6bc)}
+.setr{display:flex;gap:3.5%;align-items:center}.setr span{flex:1 1 calc(2*(2px + clamp(4px,.55vw,9px)));padding:clamp(4px,.55vw,9px);border:2px solid #17161a;background:#f7f5f0;box-shadow:0 5px 10px -2px rgba(20,14,8,.5);min-width:0;transition:transform .3s}
+.setr img{display:block;width:100%;height:auto}.setc:hover .setr span{transform:translateY(-3px)}
+.sett{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px;font-weight:300;color:var(--muted)}.sett b{font-family:var(--serif);font-size:21px;font-weight:400;color:var(--paper)}
+@media(max-width:1000px){.setg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.setg{grid-template-columns:minmax(0,1fr);gap:32px}}
 .full:empty{display:none}.full{background:#232327;padding:11px 16px 3px;font-size:16px;line-height:1.35}.full p{margin:0;color:var(--paper)}.pv .full button{min-height:42px;padding:0;border:0;background:none;color:var(--gold);font-family:var(--sans);font-size:16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .where.fin{margin-bottom:16px}.where.fin button{padding:7px 8px 8px;line-height:1.25}.where.fin small{display:block;font-size:15px;opacity:.78}.big .szs{margin-top:14px}.where.fin button[aria-pressed=true]{background:var(--paper)}
 .where button:hover{background:#1d1d20}
@@ -277,6 +284,11 @@ window.goatcounter = {path: function(){ return '/gallery/fine-art'; }};
 <div class="coll-h"><h1>Fine art prints</h1><p id="gIntro"></p></div>
 <div class="rows" id="wall"><p class="quiet">Loading photos…</p></div>
 <noscript><p>The photographs need JavaScript turned on to show here.</p></noscript>
+</section>
+<section class="sizes fa-wrap" id="sets" hidden>
+<h2>Sets</h2>
+<p class="notes" id="setIntro" style="margin-top:14px"></p>
+<div class="setg" id="setGrid"></div>
 </section>
 <section class="sizes fa-wrap" id="sizes">
 <h2>Sizes and prices</h2>
@@ -504,7 +516,7 @@ const PV = {on: false, i: 0, opt: null, room: 'gallery'};
 // floor/top/low/cx in photo pixels. Its table, chairs and bulbs sit in front of the print.
 const ROOMS = {
   gallery: {name: 'Gallery', low: 24, note: 'Shown to scale. The bench is 5 feet wide.'},
-  living: {name: 'Living room', photo: 'images/room/living-room.webp?2', w: 3500, h: 2000, ppi: 14.7, cx: 1740, edge: 500, top: 40, clear: 1130, low: 1165, floor: 1710, wide: 2000, tints: true, note: 'Shown close to scale. The couch is 95 inches wide.'},
+  living: {name: 'Living room', photo: 'images/room/living-room.webp?2', w: 3500, h: 2000, ppi: 14.7, cx: 1740, edge: 500, setWide: 95, top: 40, clear: 1130, low: 1165, floor: 1710, wide: 2000, tints: true, note: 'Shown close to scale. The couch is 95 inches wide.'},
   cafe: {name: 'Coffee shop', photo: 'images/room/coffee-shop.webp', front: 'images/room/coffee-shop-front.webp', bulb: true, w: 2160, h: 1717, ppi: 14.6, cx: 1080, edge: 605, top: 20, clear: 985, low: 1075, floor: 1455, wide: 1120, note: 'Shown close to scale. The table is 30 inches high.'}
 };
 let openChoice = null;
@@ -512,7 +524,7 @@ const SIZE_RE = /(\d+(?:\.\d+)?)\s*[×xX]\s*(\d+(?:\.\d+)?)/;
 // ---- the price formula ----
 // Paper and canvas: a starting amount plus so much a square foot. A frame adds
 // so much for every inch of its width plus height. Set in the Fine Art tab.
-const RATES = {paper: 35, paperFt: 65, canvas: 150, canvasFt: 110, frame: 5, sizes: ['8 × 10', '11 × 14', '13 × 19', '16 × 20', '16 × 24', '24 × 36', '36 × 54']};
+const RATES = {paper: 35, paperFt: 65, canvas: 150, canvasFt: 110, frame: 5, setOff: 12, sizes: ['8 × 10', '11 × 14', '13 × 19', '16 × 20', '16 × 24', '24 × 36', '36 × 54']};
 const FINISH = {
   paper: {name: 'Paper', say: 'fine art paper, unframed', max: 13.5},   // max = square feet; bigger is quoted by hand
   framed: {name: 'Framed', say: 'framed', max: 13.5},
@@ -572,46 +584,144 @@ function setSize(p, long, fin){
   PV.want = Math.min(BIG_MAX, long); PV.max = roomMax(p, fin);
   PV.opt = sized(p, Math.min(PV.want, PV.max), fin);
 }
+// ---- sets ----
+// Photographs that belong together, hung in a row at one height. Short names are the
+// last part of the photo's file name.
+const SETS = [
+  ['night-owls', 'Night Owls', '01-owl1', 'owlp', 'bwe'],
+  ['perched', 'Perched', '02-owl2', 'd855b5e6-10d4-480d-b2c9-d676002675872023-12-08-13-10-46-670-01', 'owl5'],
+  ['black-and-white', 'By the Water', 'golden-gate', 'halifax-harbour', 'sail'],
+  ['sundown', 'Sundown', 'sunset1', 'dsc-8796-3', 'max'],
+  ['wingspan', 'Wingspan', 'bald-eagle', 'mirror', 'u-kdaauds-ut7hmaqrpwxa'],
+  ['wild-places', 'Wild Places', 'dsc-0873-03', 'scotland-highlands', 'rock glen fallsrockglenfalls1'],
+  ['forest-floor', 'Forest Floor', 'qwe', 'flower', '2bf4d869-6dea-481a-8003-4df5a276a2182021-11-05-12-49-52-830-2022-04-27t19-13-09-751-02'],
+  ['take-off', 'Take-off', '03-Owl on Branch', 'RoommgjQRXGulUcbUTSOhw'],
+  ['moon-and-sun', 'Moon and Sun', 'half-moon', '03-eclipse'],
+  ['macaws', 'Macaws', 'dsc-0873-01', 'dsc-0873-02'],
+  ['london', 'London', 'barbican', 'bus-stop']
+];
+let ROWS = [];
+const GAP = 3, SET_LOW = 10, SET_HIGH = 36;                              // inches between frames; shortest and tallest prints in a set
+const howMany = s => s.ps.length === 2 ? 'pair' : 'set of three';
+const setOf = p => ROWS.find(s => s.ps.some(q => q.public_id === p.public_id));
+function loadSets(){
+  const all = new Map(PHOTOS.filter(p => !limitedOf(p)).map(p => [p.public_id.split('/').pop(), p]));
+  ROWS = SETS.map(([id, name, ...ks]) => ({id, name, ps: ks.map(k => all.get(k)).filter(Boolean)})).filter(s => s.ps.length > 1);
+}
+function setSized(s, tall, fin){
+  const pieces = s.ps.map(p => sized(p, Math.max(tall, tall * p.w / p.h), fin)), sum = pieces.reduce((t, o) => o.price === QUOTE ? NaN : t + +o.price.replace(/[^\d]/g, ''), 0);
+  const money = n => '$' + n.toLocaleString('en-CA');
+  return {set: s, tall, fin, pieces, price: isNaN(sum) ? QUOTE : money(Math.floor(sum * (1 - rate('setOff') / 100) / 5) * 5), apart: isNaN(sum) ? '' : money(sum),
+    label: pieces.map(o => o.label.replace(/ in$/, '')).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' in', say: FINISH[fin].say};
+}
+const setOuter = o => o.pieces.map(x => o.fin === 'framed' ? [x.a + 7.5, x.b + 7.5] : [x.a, x.b]);
+const rowSize = o => { const f = setOuter(o); return [f.reduce((t, x) => t + x[0], GAP * (f.length - 1)), f[0][1]]; };
+// Never wider than the couch or the wall, never narrower than half a couch
+function setLimits(s, fin){
+  const R = ROOMS[PV.room], wide = h => rowSize(setSized(s, h, fin))[0]; let hi = SET_HIGH, lo = SET_LOW;
+  while(hi > SET_LOW && !(fitsRoom(R, ...rowSize(setSized(s, hi, fin))) && wide(hi) <= (R.setWide || 999))) hi--;
+  while(lo < hi && wide(lo) < 45) lo++;
+  return [lo, hi];
+}
+function setTall(s, tall, fin){
+  const [lo, hi] = PV.lim = setLimits(s, fin);
+  if(!tall){ tall = lo; while(tall < hi && rowSize(setSized(s, tall + 1, fin))[0] <= 82) tall++; }   // most of the way along a couch
+  PV.tall = tall; PV.opt = setSized(s, Math.min(hi, Math.max(lo, tall)), fin);
+}
+function reveal(again){
+  $id('pv').classList.add('show'); document.body.classList.add('locked'); hang();
+  if(!again){ history.pushState({ldPrint: true}, ''); document.querySelector('.pclose').focus({preventScroll: true}); }
+}
+function openSet(s, from){
+  const again = PV.on;
+  if(PV.opt && PV.opt.long) PV.pick = PV.opt.fin;
+  PV.on = true; PV.set = s; PV.from = from == null ? null : from;
+  setTall(s, 0, PV.pick || 'framed'); drawSet(); reveal(again); $id('panel').scrollTop = 0;
+}
 function openPrint(i){
   const again = PV.on;
-  PV.i = i; PV.on = true;
+  PV.i = i; PV.on = true; PV.set = null;
   const p = PHOTOS[i];
   // keep the size and finish someone picked while they flick through photos
   if(PV.opt && PV.opt.long) PV.pick = PV.opt.fin;
   const only = limitedOf(p);
   if(only) PV.opt = only; else setSize(p, PV.want || 24, PV.pick || 'framed');
-  $id('prImg').src = imgUrl(p, 1400); $id('prImg').alt = p.alt;
-  $id('pv').classList.add('show'); document.body.classList.add('locked');
-  drawPanel(); hang();
-  if(!again){ history.pushState({ldPrint: true}, ''); document.querySelector('.pclose').focus({preventScroll: true}); }
+  drawPanel(); reveal(again);
   [1, -1].forEach(d => { const n = PHOTOS[(i + d + PHOTOS.length) % PHOTOS.length]; new Image().src = imgUrl(n, 1400); });
 }
 function hidePrint(){ PV.on = false; $id('pv').classList.remove('show'); document.body.classList.remove('locked'); }
 function closePrint(){ if(history.state && history.state.ldPrint) history.back(); else hidePrint(); }
-function stepPrint(d){ openPrint((PV.i + d + PHOTOS.length) % PHOTOS.length); $id('panel').scrollTop = 0; }
+function stepPrint(d){
+  if(PV.set){ openSet(ROWS[(ROWS.indexOf(PV.set) + d + ROWS.length) % ROWS.length]); return; }
+  openPrint((PV.i + d + PHOTOS.length) % PHOTOS.length); $id('panel').scrollTop = 0;
+}
+// The room buttons, and the message that sits under them
+function roomBar(box, change){
+  const wh = el('div', 'where'); wh.setAttribute('role', 'group'); wh.setAttribute('aria-label', 'Room');
+  Object.keys(ROOMS).forEach(key => {
+    const b = el('button', '', ROOMS[key].name); b.type = 'button'; b.setAttribute('aria-pressed', PV.room === key);
+    b.onclick = () => { PV.room = key; [...wh.children].forEach(x => x.setAttribute('aria-pressed', x === b)); change(); };
+    wh.appendChild(b);
+  });
+  const full = el('div', 'full'); full.setAttribute('role', 'status'); box.appendChild(wh); box.appendChild(full);
+  let was = '';
+  const gallery = () => { wh.firstChild.click(); wh.firstChild.focus({preventScroll: true}); };
+  return (what, text, link, go) => {
+    if(what === was || (what !== 'max' && $id('pr').classList.contains('drag'))) return;   // no jumping about mid-drag
+    was = what; full.innerHTML = '';
+    if(what){ const b = el('button', '', link); b.type = 'button'; b.onclick = go || gallery; full.appendChild(el('p', '', text)); full.appendChild(b); }
+  };
+}
+function drawSet(){
+  const s = PV.set, box = $id('panel'); box.innerHTML = '';
+  box.appendChild(el('h2', '', s.name));
+  const note = roomBar(box, () => { setTall(s, PV.tall, PV.opt.fin); update(); });
+  const now = el('div', 'now'); now.setAttribute('aria-live', 'polite'); box.appendChild(now);
+  const d = el('div', 'big'), f = el('div', 'where fin'), fins = []; f.setAttribute('role', 'group'); f.setAttribute('aria-label', 'Finish');
+  Object.keys(FINISH).forEach(k => {
+    const b = el('button', '', FINISH[k].name), c = el('small'); b.type = 'button'; b.appendChild(c);
+    b.onclick = () => { setTall(s, PV.tall, k); update(); };
+    fins.push([b, k, c]); f.appendChild(b);
+  });
+  const sl = el('input'); sl.type = 'range'; sl.className = 'rng'; sl.id = 'setRange'; sl.step = 1; sl.setAttribute('aria-label', 'Size of the set');
+  sl.oninput = () => { $id('pr').classList.add('drag'); setTall(s, +sl.value, PV.opt.fin); update(); };
+  sl.onchange = () => { $id('pr').classList.remove('drag'); update(); };
+  const ends = el('div', 'ends'); ends.appendChild(el('span', '', 'Smaller')); ends.appendChild(el('span', '', 'Bigger'));
+  d.appendChild(f); d.appendChild(sl); d.appendChild(ends); box.appendChild(d);
+  const update = () => {
+    const o = PV.opt, [lo, hi] = PV.lim;
+    now.innerHTML = ''; now.appendChild(document.createTextNode(o.price));
+    now.appendChild(el('small', '', (s.ps.length === 2 ? 'Pair, ' : 'Set of three, ') + o.say + (o.apart ? '. Bought one at a time: ' + o.apart : '')));
+    now.appendChild(el('small', 'each', 'Prints: ' + o.label));
+    fins.forEach(([b, k, c]) => { b.setAttribute('aria-pressed', o.fin === k); const [a, z] = setLimits(s, k), t = setSized(s, Math.min(z, Math.max(a, PV.tall)), k).price; c.textContent = t === QUOTE ? 'Quote' : t; });
+    sl.min = lo; sl.max = Math.max(hi, lo + 1); sl.disabled = hi <= lo; sl.value = o.tall; sl.style.setProperty('--at', (hi > lo ? (o.tall - lo) / (hi - lo) * 100 : 100) + '%'); sl.setAttribute('aria-valuetext', 'Prints ' + o.tall + ' inches high');
+    if(PV.room !== 'gallery' && o.tall >= hi && hi > lo) note('max', 'That’s as big as this wall can go.', 'See it bigger in the Gallery'); else note('');
+    hang();
+  };
+  update();
+  const acts = el('div', 'acts'), a = el('button', 'b2', 'Order this ' + (s.ps.length === 2 ? 'pair' : 'set')); a.type = 'button'; a.onclick = () => orderSet(PV.opt); acts.appendChild(a);
+  if(PV.from != null){ const b = el('button', 'b2 line', 'Just the one print'); b.type = 'button'; b.onclick = () => openPrint(PV.from); acts.appendChild(b); }
+  else { const b = el('button', 'b2 line', 'Next set'); b.type = 'button'; b.onclick = () => stepPrint(1); acts.appendChild(b); }
+  box.appendChild(acts);
+  box.appendChild(el('p', 'fineprint', 'Every print keeps its own shape and they all hang at one height. Sizes in inches. I’ll confirm sizes, finish and price with you before anything is printed.'));
+}
 function drawPanel(){
   const p = PHOTOS[PV.i], box = $id('panel'); box.innerHTML = '';
   if(p.title || (CFG.hero && CFG.hero.id === p.public_id && CFG.hero.title)) box.appendChild(el('h2', '', p.title || CFG.hero.title));
-  const wh0 = el('div', 'where'); wh0.setAttribute('role', 'group'); wh0.setAttribute('aria-label', 'Room');
-  Object.keys(ROOMS).forEach(key => {
-    const b = el('button', '', ROOMS[key].name); b.type = 'button'; b.setAttribute('aria-pressed', PV.room === key);
-    b.onclick = () => { PV.room = key; [...wh0.children].forEach(x => x.setAttribute('aria-pressed', x === b)); if(PV.opt.long) setSize(p, PV.want, PV.opt.fin); update(); };
-    wh0.appendChild(b);
-  });
-  box.appendChild(wh0);
-  const full = el('div', 'full'), fullText = el('p', '', 'That’s as big as this wall can go.'), go = el('button', '', 'See it bigger in the Gallery');
-  full.setAttribute('role', 'status'); go.type = 'button'; go.onclick = () => { wh0.firstChild.click(); wh0.firstChild.focus({preventScroll: true}); };
-  box.appendChild(full);
-  const tell = () => {
-    const on = !!PV.opt.long && PV.max < BIG_MAX && PV.opt.long >= PV.max;
-    if(on === !!full.firstChild || (!on && $id('pr').classList.contains('drag'))) return;   // no jumping about mid-drag
-    full.innerHTML = ''; if(on){ full.appendChild(fullText); full.appendChild(go); }
-  };
+  const note = roomBar(box, () => { if(PV.opt.long) setSize(p, PV.want, PV.opt.fin); update(); });
   const now = el('div', 'now'); now.setAttribute('aria-live', 'polite'); box.appendChild(now);
   const show = () => {
     now.innerHTML = '';
     const o = PV.opt;
     now.appendChild(document.createTextNode(o.price)); now.appendChild(el('small', '', o.label + ', ' + o.say));
+  };
+  const mates = setOf(p);
+  const tell = () => {
+    const o = PV.opt; if(!o.long) return;
+    const [w, h] = realSize(p, o), wide = o.fin === 'framed' ? frameSize(w, h)[0] : w;
+    if(PV.max < BIG_MAX && o.long >= PV.max) note('max', 'That’s as big as this wall can go.', 'See it bigger in the Gallery');
+    else if(mates && wide < 30) note('small', 'A bit small for this wall?', 'See it in a ' + howMany(mates), () => openSet(mates, PV.i));
+    else note('');
   };
   const btns = [];
   let slider = null, wBox = null, hBox = null, endBig = null;
@@ -676,12 +786,32 @@ function drawPanel(){
 }
 // Canvas shows edge to edge, paper has a 1 inch border, and a framed print
 // sits in a wide white mat with a slim black frame
-function dress(pr, o, k){
-  const [w, h] = realSize(PHOTOS[PV.i], o), framed = o.fin === 'framed';
+function dress(pr, p, o, k, W, H){
+  const [w, h] = realSize(p, o), framed = o.fin === 'framed';
   pr.classList.toggle('paper', o.fin === 'paper'); pr.classList.toggle('framed', framed);
   if(!framed){ pr.style.borderWidth = ''; pr.style.padding = (o.fin === 'paper' ? k : 0) + 'px'; return; }
-  const [W, H] = frameSize(w, h), b = Math.max(2, .8 * k), s = Math.min((w - 2) / w, (h - 2) / h);
+  const b = Math.max(2, .8 * k), s = Math.min((w - 2) / w, (h - 2) / h);
   pr.style.borderWidth = b + 'px'; pr.style.padding = (H - h * s) / 2 * k - b + 'px ' + ((W - w * s) / 2 * k - b) + 'px';
+}
+// What is on the wall right now: one print, or a set in a row
+function pieces(){
+  if(PV.set){ const f = setOuter(PV.opt); return PV.set.ps.map((p, n) => ({p, o: PV.opt.pieces[n], w: f[n][0], h: f[n][1]})); }
+  const p = PHOTOS[PV.i], o = PV.opt, [a, b] = realSize(p, o), [w, h] = o.fin === 'framed' ? frameSize(a, b) : [a, b];
+  return [{p, o, w, h}];
+}
+function place(ps, k, cx, bottom, each){
+  const main = $id('pr'); document.querySelectorAll('.pr.more').forEach((e, n) => { if(n >= ps.length - 1) e.remove(); });
+  let x = cx - (ps.reduce((t, q) => t + q.w, 0) + GAP * (ps.length - 1)) * k / 2;
+  ps.forEach((q, n) => {
+    let pr = n ? document.querySelectorAll('.pr.more')[n - 1] : main;
+    if(!pr){ pr = el('div', 'pr more'); pr.appendChild(el('img')); $id('room').insertBefore(pr, $id('front')); }
+    pr.classList.toggle('drag', main.classList.contains('drag'));
+    const im = pr.firstChild, src = imgUrl(q.p, ps.length > 1 ? 900 : 1400); if(im.getAttribute('src') !== src){ im.src = src; im.alt = q.p.alt; }
+    dress(pr, q.p, q.o, k, q.w, q.h);
+    pr.style.width = q.w * k + 'px'; pr.style.height = q.h * k + 'px'; pr.style.left = x + q.w * k / 2 + 'px'; pr.style.bottom = bottom + 'px';
+    if(each) each(pr, x);
+    x += (q.w + GAP) * k;
+  });
 }
 // Match the room: pick a couch colour close to your own
 const COUCHES = [['Cream', '#ffffff', '#d8d4cc'], ['Grey', '#8f9296', '#7b7e82'], ['Navy', '#465c78', '#38495f'], ['Green', '#6f8468', '#5a6d54'], ['Leather', '#b87a4c', '#96623c']];
@@ -691,7 +821,7 @@ COUCHES.forEach(([name, tint, dot], n) => {
   $id('sofas').appendChild(b);
 });
 // A real room: the photo fills the space, and the print hangs on its wall at the photo's own scale
-function hangInPhoto(room, R, W, H, bw, bh, o){
+function hangInPhoto(room, R, W, H, bw, bh, ps){
   room.className = 'room real ' + PV.room; $id('scaleNote').textContent = R.note;
   const s = Math.max(W / R.w, H / R.h), k = R.ppi * s, cx = Math.max(R.cx, R.edge + bw * R.ppi / 2), left = Math.min(Math.max(cx * s - W / 2, 0), R.w * s - W);
   const shot = $id('shot'), front = $id('front');
@@ -700,37 +830,31 @@ function hangInPhoto(room, R, W, H, bw, bh, o){
   shot.style.width = R.w * s + 'px'; shot.style.height = R.h * s + 'px'; shot.style.left = -left + 'px';
   front.style.width = 640 * s + 'px'; front.style.height = 1250 * s + 'px'; front.style.left = 1120 * s - left + 'px';
   const h = bh * R.ppi, eye = R.floor - 60 * R.ppi - h / 2;            // centred 60 inches up, clear of the chairs if it can be
-  const top = Math.max(R.top, Math.min(eye, R.clear - h)), pr = $id('pr');
-  dress(pr, o, k);
-  pr.style.width = bw * k + 'px'; pr.style.height = bh * k + 'px'; pr.style.left = cx * s - left + 'px';
-  pr.style.bottom = H - (top + h) * s + 'px';
-  if(R.bulb){                                                           // the near bulb warms whatever hangs beside it
-    const x0 = cx - bw * R.ppi / 2;
-    pr.style.setProperty('--bx', (1525 - x0) * s + 'px'); pr.style.setProperty('--by', (405 - top) * s + 'px'); pr.style.setProperty('--br', 420 * s + 'px');
-  }
+  const top = Math.max(R.top, Math.min(eye, R.clear - h));
+  place(ps, k, cx * s - left, H - (top + h) * s, (pr, x) => {
+    if(!R.bulb) return;                                                 // the near bulb warms whatever hangs beside it
+    pr.style.setProperty('--bx', 1525 * s - left - x + 'px'); pr.style.setProperty('--by', (405 - top) * s + 'px'); pr.style.setProperty('--br', 420 * s + 'px');
+  });
 }
 // Everything in the room is placed in real inches, then scaled to the screen
 function hang(){
-  const room = $id('room'), W = room.clientWidth, H = room.clientHeight, p = PHOTOS[PV.i];
+  const room = $id('room'), W = room.clientWidth, H = room.clientHeight;
   if(!W || !H) return;
-  const o = PV.opt, [pw, ph] = realSize(p, o), [bw, bh] = o.fin === 'framed' ? frameSize(pw, ph) : [pw, ph];
+  const ps = pieces(), bw = ps.reduce((t, q) => t + q.w, GAP * (ps.length - 1)), bh = Math.max(...ps.map(q => q.h));
   let R = ROOMS[PV.room], key = PV.room, note = R.note;
   if(R.photo){
-    if(fitsRoom(R, bw, bh)) return hangInPhoto(room, R, W, H, bw, bh, o);
+    if(fitsRoom(R, bw, bh)) return hangInPhoto(room, R, W, H, bw, bh, ps);
     note = ROOMS.gallery.note; key = 'gallery'; R = ROOMS.gallery;
   }
-  room.className = 'room ' + key; $id('scaleNote').textContent = note; $id('pr').style.left = '';
+  room.className = 'room ' + key; $id('scaleNote').textContent = note;
   const floorIn = 13, seen = Math.max(108, R.low + bh + 9);             // 9 ft of wall, or more for a giant
   const k = Math.min(H / (seen + floorIn), W / Math.max(84, bw + 16)); // pixels per inch: the room steps back as prints grow
   const fl = floorIn * k;
   $id('floor').style.height = fl + 'px'; $id('floor').style.setProperty('--skirt', 4 * k + 'px');
   // the furniture drawing is 160 x 125 inches, with the floor line 15 inches up from its bottom edge
   const fu = $id('furn'); fu.style.width = 160 * k + 'px'; fu.style.height = 125 * k + 'px'; fu.style.marginLeft = -80 * k + 'px'; fu.style.bottom = fl - 15 * k + 'px';
-  const pr = $id('pr');
   const centre = Math.max(62, R.low + bh / 2);                       // hung at eye level, clear of the furniture
-  dress(pr, o, k);
-  pr.style.width = bw * k + 'px'; pr.style.height = bh * k + 'px';
-  pr.style.bottom = fl + (centre - bh / 2) * k + 'px';
+  place(ps, k, W / 2, fl + (centre - bh / 2) * k);
 }
 window.addEventListener('popstate', () => { if(PV.on && lb.style.display !== 'flex' && !(history.state && history.state.ldPrint)) hidePrint(); });
 document.addEventListener('keydown', e => {
@@ -751,6 +875,20 @@ document.addEventListener('keydown', e => {
   r.addEventListener('touchend', e => { if(sx === null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if(Math.abs(d) > 50) stepPrint(d < 0 ? 1 : -1); }, {passive: true});
 })();
 
+// ---- sets on the page ----
+function renderSets(){
+  const box = $id('setGrid'); box.innerHTML = ''; $id('sets').hidden = !ROWS.length;
+  const off = rate('setOff'); $id('setIntro').textContent = 'Photographs that belong together, hung in a row.' + (off > 0 ? ' A set costs ' + off + '% less than the same prints bought one at a time.' : '');
+  ROWS.forEach(s => {
+    const c = el('div', 'setc'), wall = el('div', 'setw'), row = el('div', 'setr'), sum = s.ps.reduce((t, p) => t + p.w / p.h, 0);
+    row.style.width = 'min(80%,' + (sum * 34).toFixed(1) + '%)';
+    s.ps.forEach(p => { const f = el('span'), im = el('img'); f.style.flexGrow = (p.w / p.h).toFixed(4); im.loading = 'lazy'; im.alt = p.alt; im.width = p.w; im.height = p.h; im.src = imgUrl(p, 500); f.appendChild(im); row.appendChild(f); });
+    wall.appendChild(row); c.appendChild(wall);
+    const t = el('div', 'sett'); t.appendChild(el('b', '', s.name));
+    t.appendChild(el('span', '', (s.ps.length === 2 ? 'Pair' : 'Set of three') + ', from ' + setSized(s, setLimits(s, 'paper')[0], 'paper').price));
+    c.appendChild(t); pressable(c, () => openSet(s)); c.setAttribute('aria-label', 'See ' + s.name + ', ' + howMany(s) + ', on a wall'); box.appendChild(c);
+  });
+}
 // ---- price list ----
 function renderPrices(){
   const box = $id('ppGrid'), fins = Object.keys(FINISH); box.innerHTML = '';
@@ -1000,6 +1138,18 @@ function choose(p){
   $id('contactSubject').value = p ? 'Fine Art Print Order' : 'Fine Art Question';
   if(p){ $id('chosenImg').src = imgUrl(p, 300); $id('chosenImg').alt = p.alt; $id('chosenName').textContent = labelOf(p); $id('chosenSize').textContent = o ? o.label + ', ' + o.say : ''; }
 }
+function orderSet(o){
+  choose(null); openChoice = null;
+  const s = o.set, m = $id('contactMessage'), link = $id('photoLink'), kind = howMany(s);
+  const text = 'Hello Liam,\n\nI’d like to order a ' + kind + '.\n\nSet: ' + s.name + '\nPhotos: ' + s.ps.map(p => p.public_id.split('/').pop()).join(', ') + '\nSizes: ' + o.label + ', ' + o.say + ' (' + o.price + ')\n\nPlease let me know about availability and shipping.\n\nThank you.';
+  if(!m.value.trim() || m.value === lastFill){ m.value = text; lastFill = text; }
+  link.disabled = false; link.value = s.ps.map(p => imgUrl(p, 1600)).join('  ');
+  $id('contactSubject').value = 'Fine Art Set Order';
+  $id('chosen').hidden = false; $id('chosenImg').src = imgUrl(s.ps[0], 300); $id('chosenImg').alt = s.ps[0].alt;
+  $id('chosenName').textContent = s.name + ', ' + kind; $id('chosenSize').textContent = o.label + ', ' + o.say;
+  if(PV.on) closePrint();
+  setTimeout(() => $id('contact').scrollIntoView({behavior: 'smooth'}), 260);
+}
 function orderThis(p){
   choose(p);
   if(PV.on) closePrint();
@@ -1047,8 +1197,11 @@ function orderThis(p){
   catch(e){ box.innerHTML = '<p class="quiet">Photos could not be loaded right now. Please refresh in a moment.</p>'; return; }
   if(!PHOTOS.length){ box.innerHTML = '<p class="quiet">No photos here yet.</p>'; return; }
   renderLead(); renderWall();
+  loadSets(); renderSets();
   // fineart.html?print=<photo> opens straight onto that print (for QR codes and links)
-  const want = new URLSearchParams(location.search).get('print');
+  // and ?set=<name> onto a set
+  const q = new URLSearchParams(location.search), want = q.get('print');
+  if(q.get('set')){ const s = ROWS.find(x => x.id === q.get('set')); if(s){ openSet(s); return; } }
   const at = want ? PHOTOS.findIndex(p => p.public_id === want || p.public_id.split('/').pop() === want) : -1;
   if(at >= 0){ openPrint(at); return; }
   if(location.hash){ const t = $id(location.hash.slice(1)); if(t) t.scrollIntoView(); }
