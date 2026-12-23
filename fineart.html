@@ -1288,8 +1288,8 @@ async function buildWall(ps){
 function arQuickLook(m){
   if(AR.a) AR.a.remove();
   const a = AR.a = document.createElement('a'), o = m.o;
-  const h = 'allowsContentScaling=0&callToAction=' + encodeURIComponent('Order this size') + '&checkoutTitle=' + encodeURIComponent(arTitle(m)) +
-    '&checkoutSubtitle=' + encodeURIComponent(o.label + ', ' + o.say + ' · ' + o.price);
+  const h = 'allowsContentScaling=1&callToAction=' + encodeURIComponent('Order this size') + '&checkoutTitle=' + encodeURIComponent(arTitle(m)) +
+    '&checkoutSubtitle=' + encodeURIComponent(o.label + ', ' + o.say + ' · ' + o.price + '. Opens true to size; pinch to try others.');
   a.rel = 'ar'; a.href = m.url + '#' + h; a.style.display = 'none'; a.appendChild(document.createElement('img'));
   a.addEventListener('message', e => { if(e.data === '_apple_ar_quicklook_button_tapped') arOrder(m); });
   document.body.appendChild(a); a.click();
