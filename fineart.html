@@ -1261,7 +1261,7 @@ async function arFace(q, px){
 }
 // Real size in metres, the back flat on the wall and the picture facing out
 async function buildWall(ps){
-  const T = await import('three'), IN = .0254, scene = new T.Scene(), px = ps.length > 1 ? 1400 : 2048;
+  const T = await import('three'), IN = .0254, scene = new T.Scene(), g = new T.Group(), px = ps.length > 1 ? 1400 : 2048;
   let x = -(ps.reduce((t, q) => t + q.w, 0) + GAP * (ps.length - 1)) / 2;
   for(const q of ps){
     const d = {canvas: 1.5, framed: 1, paper: .1}[q.o.fin] || 1, cx = (x + q.w / 2) * IN;
@@ -1269,9 +1269,12 @@ async function buildWall(ps){
     const edge = new T.Mesh(new T.BoxGeometry(q.w * IN, q.h * IN, d * IN), new T.MeshStandardMaterial({color: q.o.fin === 'paper' ? 0xeeeae2 : 0x161616, roughness: .85, metalness: 0}));
     const face = new T.Mesh(new T.PlaneGeometry(q.w * IN, q.h * IN), new T.MeshStandardMaterial({map: tex, roughness: .9, metalness: 0}));
     edge.position.set(cx, 0, d / 2 * IN); face.position.set(cx, 0, d * IN + .0005);
-    scene.add(edge); scene.add(face); x += q.w + GAP;
+    g.add(edge); g.add(face); x += q.w + GAP;
   }
+  scene.add(g);
   if(AR.kind === 'ios'){
+    // Apple stands wall pieces up itself: it wants them lying face up, top edge away
+    g.rotation.x = -Math.PI / 2; scene.updateMatrixWorld(true);
     const {USDZExporter} = await import('three/addons/exporters/USDZExporter.js');
     const bin = await new USDZExporter().parseAsync(scene, {ar: {anchoring: {type: 'plane'}, planeAnchoring: {alignment: 'vertical'}}, quickLookCompatible: true, maxTextureSize: 2048});
     return URL.createObjectURL(new Blob([bin], {type: 'model/vnd.usdz+zip'}));
