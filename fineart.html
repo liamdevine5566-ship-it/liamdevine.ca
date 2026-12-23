@@ -195,7 +195,6 @@ body.locked{overflow:hidden}
   .panel h2{font-size:26px}.panel .now{font-size:26px}
   .szs{gap:7px}.szs button{padding:0 11px}
   .panel .acts{flex-direction:row;position:sticky;bottom:0;z-index:2;background:var(--ink);padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px))}.panel .acts .b2{flex:1;padding:0 10px}
-  .can-ar .panel .acts{flex-wrap:wrap}.panel .acts .b2.ar{flex:1 1 100%;min-height:52px}.panel .b2.ar small{display:none}
 }
 
 /* ---- sizes and prices ---- */
@@ -268,9 +267,10 @@ footer.foot{border-top:1px solid var(--line)}
   .lb-order{bottom:10px;left:max(12px,env(safe-area-inset-left,0px))}
 }
 /* ---- on my wall (phones and tablets only) ---- */
-.panel .b2.ar{display:none;flex-direction:column;gap:2px;min-height:60px;background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:500}
-.panel .b2.ar small{font-size:13px;font-weight:400;opacity:.8}
-.can-ar .panel .b2.ar{display:flex}
+.panel .ar{display:none;flex-direction:column;align-items:flex-start;gap:2px;margin:16px 0 4px;padding:8px 0;min-height:44px;background:none;border:0;color:var(--gold);font-family:var(--sans);font-size:16px;text-align:left;cursor:pointer}
+.panel .ar span{border-bottom:1px solid rgba(217,164,65,.45);padding-bottom:1px}
+.panel .ar small{font-size:13px;color:var(--muted)}.panel .ar small:empty{display:none}
+.can-ar .panel .ar{display:flex}
 #arMv{position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none;background:transparent;--poster-color:transparent}
 .in-ar #arMv{width:100%;height:100%;opacity:1;pointer-events:auto;z-index:9999}
 body:not(.in-ar) #arMv .arbar,body:not(.in-ar) #arMv .arx{display:none}
@@ -714,7 +714,7 @@ function drawSet(){
   sl.oninput = () => { $id('pr').classList.add('drag'); setTall(s, +sl.value, PV.opt.fin); update(); };
   sl.onchange = () => { $id('pr').classList.remove('drag'); update(); };
   const ends = el('div', 'ends'); ends.appendChild(el('span', '', 'Smaller')); ends.appendChild(el('span', '', 'Bigger'));
-  d.appendChild(f); d.appendChild(sl); d.appendChild(ends); box.appendChild(d);
+  d.appendChild(f); d.appendChild(sl); d.appendChild(ends); arButton(d); box.appendChild(d);
   const update = () => {
     const o = PV.opt, [lo, hi] = PV.lim;
     now.innerHTML = ''; now.appendChild(document.createTextNode(o.price));
@@ -726,7 +726,7 @@ function drawSet(){
     hang();
   };
   update();
-  const acts = el('div', 'acts'), a = el('button', 'b2', 'Order this ' + (s.ps.length === 2 ? 'pair' : 'set')); a.type = 'button'; a.onclick = () => orderSet(PV.opt); arButton(acts); acts.appendChild(a);
+  const acts = el('div', 'acts'), a = el('button', 'b2', 'Order this ' + (s.ps.length === 2 ? 'pair' : 'set')); a.type = 'button'; a.onclick = () => orderSet(PV.opt); acts.appendChild(a);
   const nx = el('button', 'b2 line', 'Next set'); nx.type = 'button'; nx.onclick = () => stepPrint(1); acts.appendChild(nx);
   box.appendChild(acts);
   box.appendChild(el('p', 'fineprint', 'Every print keeps its own shape and they all hang at one height. Sizes in inches. I’ll confirm sizes, finish and price with you before anything is printed.'));
@@ -794,7 +794,7 @@ function drawPanel(){
       b.onclick = () => { $id('pr').classList.remove('drag'); setSize(p, o.long, PV.opt.fin); update(); };
       btns.push([b, o]); line.appendChild(b);
     });
-    d.appendChild(line);
+    d.appendChild(line); arButton(d);
     box.appendChild(d);
   }
   const press = () => {
@@ -803,7 +803,8 @@ function drawPanel(){
   };
   const update = typing => { press(); show(); place(typing); tell(); hang(); };
   press(); show(); place(); tell();
-  const acts = el('div', 'acts'); arButton(acts);
+  if(!PV.opt.long) arButton(box);
+  const acts = el('div', 'acts');
   const a = el('button', 'b2', 'Order this print'); a.type = 'button'; a.onclick = () => { openChoice = PV.opt; orderThis(p); };
   const f = el('button', 'b2 line', 'View full screen'); f.type = 'button'; f.onclick = () => openLightbox(PHOTOS, PV.i, q => { openChoice = PV.opt; orderThis(q); });
   acts.appendChild(a); acts.appendChild(f); box.appendChild(acts);
@@ -1191,8 +1192,7 @@ const AR = {kind: null, key: '', job: null, ready: null, t: 0, btn: null, a: nul
 (async () => {
   if(!matchMedia('(pointer:coarse)').matches) return;
   const a = document.createElement('a');
-  if(a.relList && a.relList.supports && a.relList.supports('ar')) AR.kind = 'ios';
-  else if(navigator.xr && navigator.xr.isSessionSupported){ try{ if(await navigator.xr.isSessionSupported('immersive-ar')) AR.kind = 'android'; }catch(e){} }
+  if(a.relList && a.relList.supports && a.relList.supports('ar')) AR.kind = 'ios';   // Android (WebXR) is kept below but switched off until it runs smoothly
   if(AR.kind){ document.body.classList.add('can-ar'); arSoon(); }
 })();
 // On their own wall the size isn't held back by our rooms: it's the size they asked for
@@ -1208,8 +1208,8 @@ function arPieces(){
 }
 function arKey(){ const o = arOpt(); return (PV.set ? PV.set.id : PHOTOS[PV.i].public_id) + '|' + o.fin + '|' + o.label; }
 function arButton(box){
-  const b = el('button', 'b2 ar'); b.type = 'button';
-  b.appendChild(el('span', '', 'View on my wall')); b.appendChild(el('small', '', 'Uses your camera. True to size.'));
+  const b = el('button', 'ar'); b.type = 'button';
+  b.appendChild(el('span', '', 'See this size on my wall →')); b.appendChild(el('small', '', ''));
   b.onclick = arGo; AR.btn = b; box.appendChild(b); arSoon();
 }
 function arSay(top, under){ const b = AR.btn; if(!b) return; b.firstChild.textContent = top; b.lastChild.textContent = under; }
@@ -1232,11 +1232,11 @@ function arPrep(){
 async function arGo(){
   if(!(AR.ready && AR.key === arKey())){
     arSay('Getting it ready…', 'One moment');
-    try{ await arPrep(); }catch(e){ arSay('View on my wall', 'Couldn’t load it. Tap to try again.'); return; }
-    arSay('Open the camera', 'Ready. Tap again, then point at your wall.');   // a fresh tap, so the phone lets the camera open
+    try{ await arPrep(); }catch(e){ arSay('See this size on my wall →', 'Couldn’t load it. Tap to try again.'); return; }
+    arSay('Open the camera →', 'Ready. Tap again, then point your phone at a wall.');   // a fresh tap, so the phone lets the camera open
     return;
   }
-  arSay('View on my wall', 'Uses your camera. True to size.');
+  arSay('See this size on my wall →', '');
   AR.kind === 'ios' ? arQuickLook(AR.ready) : arWebXR(AR.ready);
 }
 function arOrder(m, o){ if(m.set) orderSet(o || m.o); else { openChoice = o || m.o; orderThis(m.p); } }
@@ -1288,8 +1288,8 @@ async function buildWall(ps){
 function arQuickLook(m){
   if(AR.a) AR.a.remove();
   const a = AR.a = document.createElement('a'), o = m.o;
-  const h = 'allowsContentScaling=1&callToAction=' + encodeURIComponent('Order this size') + '&checkoutTitle=' + encodeURIComponent(arTitle(m)) +
-    '&checkoutSubtitle=' + encodeURIComponent(o.label + ', ' + o.say + ' · ' + o.price + '. Opens true to size; pinch to try others.');
+  const h = 'allowsContentScaling=0&callToAction=' + encodeURIComponent('Order this size') + '&checkoutTitle=' + encodeURIComponent(arTitle(m)) +
+    '&checkoutSubtitle=' + encodeURIComponent(o.label + ', ' + o.say + ' · ' + o.price);
   a.rel = 'ar'; a.href = m.url + '#' + h; a.style.display = 'none'; a.appendChild(document.createElement('img'));
   a.addEventListener('message', e => { if(e.data === '_apple_ar_quicklook_button_tapped') arOrder(m); });
   document.body.appendChild(a); a.click();
