@@ -270,6 +270,7 @@ footer.foot{border-top:1px solid var(--line)}
 .panel .ar{display:none;flex-direction:column;align-items:flex-start;gap:2px;margin:16px 0 4px;padding:8px 0;min-height:44px;background:none;border:0;color:var(--gold);font-family:var(--sans);font-size:16px;text-align:left;cursor:pointer}
 .panel .ar span{border-bottom:1px solid rgba(217,164,65,.45);padding-bottom:1px}
 .panel .ar small{font-size:13px;color:var(--muted)}.panel .ar small:empty{display:none}
+.panel .ar.off{color:var(--muted);cursor:default}.panel .ar.off span{border-bottom-color:transparent}
 .can-ar .panel .ar{display:flex}
 #arMv{position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none;background:transparent;--poster-color:transparent}
 .in-ar #arMv{width:100%;height:100%;opacity:1;pointer-events:auto;z-index:9999}
@@ -1194,7 +1195,17 @@ const AR = {kind: null, key: '', job: null, ready: null, t: 0, btn: null, a: nul
   const a = document.createElement('a');
   if(a.relList && a.relList.supports && a.relList.supports('ar')) AR.kind = 'ios';   // Android (WebXR) is kept below but switched off until it runs smoothly
   if(AR.kind){ document.body.classList.add('can-ar'); arSoon(); }
+  // Size first, then the wall: the link wakes up once they've touched a size, finish or the slider
+  const mark = e => { if(e.target.closest && e.target.closest('.rng, .szs, .fin, .wh')){ PV.picked = true; arLabel(); } };
+  $id('panel').addEventListener('input', mark, true); $id('panel').addEventListener('click', mark, true);
 })();
+function arLabel(){
+  const b = AR.btn; if(!b || !AR.kind || b.classList.contains('busy')) return;
+  const fixed = !PV.set && !PV.opt.long, ready = PV.picked || fixed;
+  b.disabled = !ready; b.classList.toggle('off', !ready);
+  b.firstChild.textContent = !ready ? 'Pick your size above, then see it on your wall' : PV.set ? 'See this ' + howMany(PV.set) + ' on my wall →' : 'See ' + arOpt().label + ' on my wall →';
+  b.lastChild.textContent = '';
+}
 // On their own wall the size isn't held back by our rooms: it's the size they asked for
 function arOpt(){
   if(PV.set) return PV.opt;
@@ -1209,12 +1220,12 @@ function arPieces(){
 function arKey(){ const o = arOpt(); return (PV.set ? PV.set.id : PHOTOS[PV.i].public_id) + '|' + o.fin + '|' + o.label; }
 function arButton(box){
   const b = el('button', 'ar'); b.type = 'button';
-  b.appendChild(el('span', '', 'See this size on my wall →')); b.appendChild(el('small', '', ''));
+  b.appendChild(el('span')); b.appendChild(el('small'));
   b.onclick = arGo; AR.btn = b; box.appendChild(b); arSoon();
 }
 function arSay(top, under){ const b = AR.btn; if(!b) return; b.firstChild.textContent = top; b.lastChild.textContent = under; }
 // Get it ready a moment after they stop sliding, so the camera opens the instant they tap
-function arSoon(){ if(!AR.kind || !PV.on) return; clearTimeout(AR.t); AR.t = setTimeout(() => arPrep().catch(() => {}), 700); }
+function arSoon(){ arLabel(); if(!AR.kind || !PV.on) return; clearTimeout(AR.t); AR.t = setTimeout(() => arPrep().catch(() => {}), 700); }
 function arPrep(){
   const key = arKey();
   if(AR.key === key && AR.job) return AR.job;
@@ -1231,12 +1242,12 @@ function arPrep(){
 }
 async function arGo(){
   if(!(AR.ready && AR.key === arKey())){
-    arSay('Getting it ready…', 'One moment');
-    try{ await arPrep(); }catch(e){ arSay('See this size on my wall →', 'Couldn’t load it. Tap to try again.'); return; }
-    arSay('Open the camera →', 'Ready. Tap again, then point your phone at a wall.');   // a fresh tap, so the phone lets the camera open
+    AR.btn.classList.add('busy'); arSay('Getting it ready…', 'One moment');
+    try{ await arPrep(); }catch(e){ AR.btn.classList.remove('busy'); arLabel(); arSay(AR.btn.firstChild.textContent, 'Couldn’t load it. Tap to try again.'); return; }
+    arSay('Open the camera →', 'Ready. Tap again, then point your phone at a wall.'); AR.btn.classList.remove('busy');   // a fresh tap, so the phone lets the camera open
     return;
   }
-  arSay('See this size on my wall →', '');
+  arLabel();
   AR.kind === 'ios' ? arQuickLook(AR.ready) : arWebXR(AR.ready);
 }
 function arOrder(m, o){ if(m.set) orderSet(o || m.o); else { openChoice = o || m.o; orderThis(m.p); } }
