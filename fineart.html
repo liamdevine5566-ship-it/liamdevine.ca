@@ -1,4 +1,4 @@
-<!-- site build: Fine Art gallery v3 (Dec 2026) — liamdevine.ca/fineart.html, controlled from the Fine Art tab in the upload app -->
+<!-- site build: Fine Art gallery v3.1, on my wall (Dec 2026) — liamdevine.ca/fineart.html, controlled from the Fine Art tab in the upload app -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -195,6 +195,7 @@ body.locked{overflow:hidden}
   .panel h2{font-size:26px}.panel .now{font-size:26px}
   .szs{gap:7px}.szs button{padding:0 11px}
   .panel .acts{flex-direction:row;position:sticky;bottom:0;z-index:2;background:var(--ink);padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px))}.panel .acts .b2{flex:1;padding:0 10px}
+  .can-ar .panel .acts{flex-wrap:wrap}.panel .acts .b2.ar{flex:1 1 100%;min-height:52px}.panel .b2.ar small{display:none}
 }
 
 /* ---- sizes and prices ---- */
@@ -266,8 +267,23 @@ footer.foot{border-top:1px solid var(--line)}
   .lb-prev{left:max(4px,env(safe-area-inset-left,0px))}.lb-next{right:max(4px,env(safe-area-inset-right,0px))}
   .lb-order{bottom:10px;left:max(12px,env(safe-area-inset-left,0px))}
 }
+/* ---- on my wall (phones and tablets only) ---- */
+.panel .b2.ar{display:none;flex-direction:column;gap:2px;min-height:60px;background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:500}
+.panel .b2.ar small{font-size:13px;font-weight:400;opacity:.8}
+.can-ar .panel .b2.ar{display:flex}
+#arMv{position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none;background:transparent;--poster-color:transparent}
+.in-ar #arMv{width:100%;height:100%;opacity:1;pointer-events:auto;z-index:9999}
+body:not(.in-ar) #arMv .arbar,body:not(.in-ar) #arMv .arx{display:none}
+#arMv .arbar{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:rgba(11,11,12,.84);color:var(--paper);font-family:var(--sans);font-size:15px}
+#arMv .arbar b{font-family:var(--serif);font-size:20px;font-weight:400}
+#arMv .arnow{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}#arMv .arnow strong{font-size:24px;font-weight:400;color:var(--gold)}
+#arMv .arbar input{width:100%;height:36px;accent-color:var(--gold)}
+#arMv .arends{display:flex;justify-content:space-between;font-size:13px;opacity:.7;margin-top:-6px}
+#arMv .arbar .b2{min-height:48px}
+#arMv .arx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(11,11,12,.7);color:#fff;font-size:28px;line-height:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.183.2/examples/jsm/"}}</script>
 <script>
 window.goatcounter = {path: function(){ return '/gallery/fine-art'; }};
 </script>
@@ -710,7 +726,7 @@ function drawSet(){
     hang();
   };
   update();
-  const acts = el('div', 'acts'), a = el('button', 'b2', 'Order this ' + (s.ps.length === 2 ? 'pair' : 'set')); a.type = 'button'; a.onclick = () => orderSet(PV.opt); acts.appendChild(a);
+  const acts = el('div', 'acts'), a = el('button', 'b2', 'Order this ' + (s.ps.length === 2 ? 'pair' : 'set')); a.type = 'button'; a.onclick = () => orderSet(PV.opt); arButton(acts); acts.appendChild(a);
   const nx = el('button', 'b2 line', 'Next set'); nx.type = 'button'; nx.onclick = () => stepPrint(1); acts.appendChild(nx);
   box.appendChild(acts);
   box.appendChild(el('p', 'fineprint', 'Every print keeps its own shape and they all hang at one height. Sizes in inches. I’ll confirm sizes, finish and price with you before anything is printed.'));
@@ -787,7 +803,7 @@ function drawPanel(){
   };
   const update = typing => { press(); show(); place(typing); tell(); hang(); };
   press(); show(); place(); tell();
-  const acts = el('div', 'acts');
+  const acts = el('div', 'acts'); arButton(acts);
   const a = el('button', 'b2', 'Order this print'); a.type = 'button'; a.onclick = () => { openChoice = PV.opt; orderThis(p); };
   const f = el('button', 'b2 line', 'View full screen'); f.type = 'button'; f.onclick = () => openLightbox(PHOTOS, PV.i, q => { openChoice = PV.opt; orderThis(q); });
   acts.appendChild(a); acts.appendChild(f); box.appendChild(acts);
@@ -847,6 +863,7 @@ function hangInPhoto(room, R, W, H, bw, bh, ps){
 }
 // Everything in the room is placed in real inches, then scaled to the screen
 function hang(){
+  arSoon();
   const room = $id('room'), W = room.clientWidth, H = room.clientHeight;
   if(!W || !H) return;
   const ps = pieces(), bw = ps.reduce((t, q) => t + q.w, GAP * (ps.length - 1)), bh = Math.max(...ps.map(q => q.h));
@@ -1163,6 +1180,166 @@ function orderThis(p){
   choose(p);
   if(PV.on) closePrint();
   setTimeout(() => $id('contact').scrollIntoView({behavior: 'smooth'}), 260);
+}
+
+// ===== ON MY WALL: phones and tablets hold the print up to their own wall =====
+// iPhone and iPad open Apple's AR viewer; Android opens Chrome's camera view, where the
+// size slider stays on screen. The 3D print is built right here at its real size, from
+// the photo, the finish and the frame, so nothing has to be made ahead for new uploads.
+// Computers never see the button.
+const AR = {kind: null, key: '', job: null, ready: null, t: 0, btn: null, a: null, urls: []};
+(async () => {
+  if(!matchMedia('(pointer:coarse)').matches) return;
+  const a = document.createElement('a');
+  if(a.relList && a.relList.supports && a.relList.supports('ar')) AR.kind = 'ios';
+  else if(navigator.xr && navigator.xr.isSessionSupported){ try{ if(await navigator.xr.isSessionSupported('immersive-ar')) AR.kind = 'android'; }catch(e){} }
+  if(AR.kind){ document.body.classList.add('can-ar'); arSoon(); }
+})();
+// On their own wall the size isn't held back by our rooms: it's the size they asked for
+function arOpt(){
+  if(PV.set) return PV.opt;
+  const p = PHOTOS[PV.i], o = PV.opt;
+  return o.long ? sized(p, PV.want || o.long, o.fin) : o;
+}
+function arPieces(){
+  if(PV.set){ const o = PV.opt, f = setOuter(o); return PV.set.ps.map((p, n) => ({p, o: o.pieces[n], w: f[n][0], h: f[n][1]})); }
+  const p = PHOTOS[PV.i], o = arOpt(), [a, b] = realSize(p, o), [w, h] = o.fin === 'framed' ? frameSize(a, b) : [a, b];
+  return [{p, o, w, h}];
+}
+function arKey(){ const o = arOpt(); return (PV.set ? PV.set.id : PHOTOS[PV.i].public_id) + '|' + o.fin + '|' + o.label; }
+function arButton(box){
+  const b = el('button', 'b2 ar'); b.type = 'button';
+  b.appendChild(el('span', '', 'View on my wall')); b.appendChild(el('small', '', 'Uses your camera. True to size.'));
+  b.onclick = arGo; AR.btn = b; box.appendChild(b); arSoon();
+}
+function arSay(top, under){ const b = AR.btn; if(!b) return; b.firstChild.textContent = top; b.lastChild.textContent = under; }
+// Get it ready a moment after they stop sliding, so the camera opens the instant they tap
+function arSoon(){ if(!AR.kind || !PV.on) return; clearTimeout(AR.t); AR.t = setTimeout(() => arPrep().catch(() => {}), 700); }
+function arPrep(){
+  const key = arKey();
+  if(AR.key === key && AR.job) return AR.job;
+  AR.key = key; AR.ready = null;
+  const ps = arPieces(), item = {o: arOpt(), set: PV.set, p: PV.set ? null : PHOTOS[PV.i], long: Math.max(ps[0].w, ps[0].h)};
+  const job = AR.job = buildWall(ps).then(async url => {
+    item.url = url; AR.urls.push(url); while(AR.urls.length > 3) URL.revokeObjectURL(AR.urls.shift());
+    if(AR.kind === 'android') await arViewer(item);
+    if(AR.job === job) AR.ready = item;
+    return item;
+  });
+  job.catch(() => { if(AR.job === job){ AR.job = null; AR.key = ''; } });
+  return job;
+}
+async function arGo(){
+  if(!(AR.ready && AR.key === arKey())){
+    arSay('Getting it ready…', 'One moment');
+    try{ await arPrep(); }catch(e){ arSay('View on my wall', 'Couldn’t load it. Tap to try again.'); return; }
+    arSay('Open the camera', 'Ready. Tap again, then point at your wall.');   // a fresh tap, so the phone lets the camera open
+    return;
+  }
+  arSay('View on my wall', 'Uses your camera. True to size.');
+  AR.kind === 'ios' ? arQuickLook(AR.ready) : arWebXR(AR.ready);
+}
+function arOrder(m, o){ if(m.set) orderSet(o || m.o); else { openChoice = o || m.o; orderThis(m.p); } }
+const arTitle = m => m.set ? m.set.name : (m.p.title || (CFG.hero && CFG.hero.id === m.p.public_id && CFG.hero.title) || 'Fine art print');
+
+// The photo as it would come from the printer: canvas edge to edge, paper with its
+// 1 inch border, framed in the white mat and slim black frame
+function arImage(p, w){
+  return new Promise((ok, no) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.onerror = no; im.src = cloudUrl(p, 'c_limit,w_' + w).replace('f_auto', 'f_jpg'); });
+}
+async function arFace(q, px){
+  const im = await arImage(q.p, px), [a, b] = realSize(q.p, q.o), k = px / Math.max(q.w, q.h);
+  const c = document.createElement('canvas'); c.width = Math.round(q.w * k); c.height = Math.round(q.h * k);
+  const x = c.getContext('2d'); let pw = a, ph = b;
+  if(q.o.fin === 'framed'){
+    x.fillStyle = '#141414'; x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = '#f8f6f1'; x.fillRect(.8 * k, .8 * k, c.width - 1.6 * k, c.height - 1.6 * k);
+    const s = Math.min((a - 2) / a, (b - 2) / b); pw = a * s; ph = b * s;
+  } else if(q.o.fin === 'paper'){ x.fillStyle = '#f6f4ef'; x.fillRect(0, 0, c.width, c.height); pw = a - 2; ph = b - 2; }
+  x.drawImage(im, (c.width - pw * k) / 2, (c.height - ph * k) / 2, pw * k, ph * k);
+  return c;
+}
+// Real size in metres, the back flat on the wall and the picture facing out
+async function buildWall(ps){
+  const T = await import('three'), IN = .0254, scene = new T.Scene(), px = ps.length > 1 ? 1400 : 2048;
+  let x = -(ps.reduce((t, q) => t + q.w, 0) + GAP * (ps.length - 1)) / 2;
+  for(const q of ps){
+    const d = {canvas: 1.5, framed: 1, paper: .1}[q.o.fin] || 1, cx = (x + q.w / 2) * IN;
+    const tex = new T.CanvasTexture(await arFace(q, px)); tex.colorSpace = T.SRGBColorSpace;
+    const edge = new T.Mesh(new T.BoxGeometry(q.w * IN, q.h * IN, d * IN), new T.MeshStandardMaterial({color: q.o.fin === 'paper' ? 0xeeeae2 : 0x161616, roughness: .85, metalness: 0}));
+    const face = new T.Mesh(new T.PlaneGeometry(q.w * IN, q.h * IN), new T.MeshStandardMaterial({map: tex, roughness: .9, metalness: 0}));
+    edge.position.set(cx, 0, d / 2 * IN); face.position.set(cx, 0, d * IN + .0005);
+    scene.add(edge); scene.add(face); x += q.w + GAP;
+  }
+  if(AR.kind === 'ios'){
+    const {USDZExporter} = await import('three/addons/exporters/USDZExporter.js');
+    const bin = await new USDZExporter().parseAsync(scene, {ar: {anchoring: {type: 'plane'}, planeAnchoring: {alignment: 'vertical'}}, quickLookCompatible: true, maxTextureSize: 2048});
+    return URL.createObjectURL(new Blob([bin], {type: 'model/vnd.usdz+zip'}));
+  }
+  const {GLTFExporter} = await import('three/addons/exporters/GLTFExporter.js');
+  const bin = await new GLTFExporter().parseAsync(scene, {binary: true});
+  return URL.createObjectURL(new Blob([bin], {type: 'model/gltf-binary'}));
+}
+
+// iPhone and iPad: Apple's viewer, with the size and price along the bottom and an Order button
+function arQuickLook(m){
+  if(AR.a) AR.a.remove();
+  const a = AR.a = document.createElement('a'), o = m.o;
+  const h = 'allowsContentScaling=0&callToAction=' + encodeURIComponent('Order this size') + '&checkoutTitle=' + encodeURIComponent(arTitle(m)) +
+    '&checkoutSubtitle=' + encodeURIComponent(o.label + ', ' + o.say + ' · ' + o.price);
+  a.rel = 'ar'; a.href = m.url + '#' + h; a.style.display = 'none'; a.appendChild(document.createElement('img'));
+  a.addEventListener('message', e => { if(e.data === '_apple_ar_quicklook_button_tapped') arOrder(m); });
+  document.body.appendChild(a); a.click();
+  if(window.goatcounter && goatcounter.count) goatcounter.count({path: '/fine-art/on-my-wall', event: true});
+}
+
+// Android: the camera view keeps our own bar on screen, slider and all
+let mvReady = null;
+async function arViewer(m){
+  if(!mvReady) mvReady = import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js').then(() => customElements.whenDefined('model-viewer'));
+  await mvReady;
+  let mv = $id('arMv');
+  if(!mv){
+    mv = document.createElement('model-viewer'); mv.id = 'arMv';
+    ['ar', 'loading=eager', 'ar-modes=webxr', 'ar-placement=wall', 'ar-scale=fixed', 'disable-zoom', 'interaction-prompt=none'].forEach(t => { const [k, v] = t.split('='); mv.setAttribute(k, v || ''); });
+    mv.innerHTML = '<button slot="ar-button" hidden></button><button slot="exit-webxr-ar-button" class="arx" aria-label="Close the camera">×</button><div class="arbar"></div>';
+    mv.addEventListener('ar-status', e => {
+      const s = e.detail.status; document.body.classList.toggle('in-ar', s === 'session-started');
+      if(s === 'session-started' && mv.scale !== '1 1 1') mv.scale = '1 1 1';   // a size change only takes inside the camera view
+      if(s === 'not-presenting' || s === 'failed') arDone(mv);
+    });
+    document.body.appendChild(mv);
+  }
+  if(mv.src === m.url) return;
+  await new Promise((ok, no) => { mv.addEventListener('load', ok, {once: true}); mv.addEventListener('error', no, {once: true}); mv.src = m.url; });
+}
+function arWebXR(m){
+  const mv = $id('arMv'), bar = mv.querySelector('.arbar'); m.cur = m.o; m.go = false; AR.on = m;
+  bar.innerHTML = '';
+  bar.appendChild(el('b', '', arTitle(m)));
+  const now = el('div', 'arnow'); bar.appendChild(now);
+  const say = o => { now.innerHTML = ''; now.appendChild(el('strong', '', o.price)); now.appendChild(el('span', '', o.label + ', ' + o.say)); };
+  say(m.o);
+  if(m.p && m.o.long){
+    const sl = el('input'); sl.type = 'range'; sl.min = BIG_MIN; sl.max = BIG_MAX; sl.step = 1; sl.value = m.o.long; sl.setAttribute('aria-label', 'Print size');
+    sl.oninput = () => {
+      const o = sized(m.p, +sl.value, m.o.fin), [a, b] = realSize(m.p, o), f = o.fin === 'framed' ? frameSize(a, b) : [a, b], s = Math.max(...f) / m.long;
+      mv.scale = s + ' ' + s + ' 1'; m.cur = o; say(o);
+    };
+    const ends = el('div', 'arends'); ends.appendChild(el('span', '', 'Smaller')); ends.appendChild(el('span', '', 'Bigger'));
+    bar.appendChild(sl); bar.appendChild(ends);
+  }
+  const go = el('button', 'b2', m.set ? 'Order this ' + howMany(m.set) : 'Order this size'); go.type = 'button';
+  go.onclick = () => { m.go = true; mv.querySelector('.arx').click(); };
+  bar.appendChild(go);
+  mv.activateAR();
+  if(window.goatcounter && goatcounter.count) goatcounter.count({path: '/fine-art/on-my-wall', event: true});
+}
+// Back from the camera: keep the size they settled on, and take the order if they asked
+function arDone(mv){
+  const m = AR.on; AR.on = null; if(!m) return;
+  if(m.p && m.cur !== m.o && PV.on && !PV.set && PHOTOS[PV.i] === m.p){ setSize(m.p, m.cur.long, m.cur.fin); drawPanel(); hang(); }
+  if(m.go) setTimeout(() => arOrder(m, m.cur), 300);
 }
 
 // ===== CONTACT FORM =====
